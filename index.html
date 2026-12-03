@@ -3,524 +3,1569 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>TIME CHICKEN RACE</title>
+    <title>TIME CHICKEN RACE - 忘年会スペシャル全5回戦</title>
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- QRコード生成ライブラリ -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <!-- 紙吹雪演出ライブラリ -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- 効果音生成ライブラリ（外部音声ファイル不要・完全オフライン発音） -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: デジタル時計フォント & 見やすい日本語フォント -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Noto+Sans+JP:wght@500;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+
     <style>
-        :root {
-            --neon-green: #0f0;
-            --neon-red: #f00;
-            --neon-blue: #0ff;
+        /* 基本スタイル設定 */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
-        body {
-            font-family: 'Noto Sans JP', sans-serif;
-            background-color: #050510;
-            color: #fff;
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            background-color: #060913;
+            color: #ffffff;
+            font-family: 'Noto Sans JP', 'Inter', sans-serif;
             overflow-x: hidden;
             touch-action: manipulation;
         }
+
+        /* サイバー背景グリッド */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(circle at 50% 20%, rgba(0, 243, 255, 0.12), transparent 60%),
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* デジタル時計フォント */
         .font-digital {
-            font-family: 'Orbitron', sans-serif;
+            font-family: 'Orbitron', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* 画面切り替え制御 */
+        .screen {
+            display: none;
+            position: relative;
+            z-index: 10;
+        }
+        .screen.active {
+            display: flex;
+        }
+
+        /* ネオン文字エフェクト */
+        .neon-text-blue {
+            color: #00f3ff;
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.8), 0 0 25px rgba(0, 243, 255, 0.45);
         }
         .neon-text-green {
-            color: #fff;
-            text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 20px var(--neon-green), 0 0 40px var(--neon-green), 0 0 80px var(--neon-green);
+            color: #39ff14;
+            text-shadow: 0 0 10px rgba(57, 255, 20, 0.8), 0 0 25px rgba(57, 255, 20, 0.45);
         }
         .neon-text-red {
-            color: #fff;
-            text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 20px var(--neon-red), 0 0 40px var(--neon-red), 0 0 80px var(--neon-red);
+            color: #ff2a5f;
+            text-shadow: 0 0 12px rgba(255, 42, 95, 0.9), 0 0 30px rgba(255, 42, 95, 0.55);
         }
-        .neon-text-blue {
-            color: #fff;
-            text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 20px var(--neon-blue), 0 0 40px var(--neon-blue), 0 0 80px var(--neon-blue);
+        .neon-text-gold {
+            color: #ffd700;
+            text-shadow: 0 0 12px rgba(255, 215, 0, 0.9), 0 0 30px rgba(255, 165, 0, 0.6);
         }
+
+        /* ネオン枠エフェクト */
         .neon-box {
-            box-shadow: 0 0 10px var(--neon-blue), inset 0 0 10px var(--neon-blue);
-            border: 2px solid var(--neon-blue);
+            border: 2px solid rgba(0, 243, 255, 0.65);
+            box-shadow: 0 0 24px rgba(0, 243, 255, 0.18), inset 0 0 18px rgba(0, 243, 255, 0.08);
         }
+        .neon-box-red {
+            border: 2px solid rgba(255, 42, 95, 0.85);
+            box-shadow: 0 0 28px rgba(255, 42, 95, 0.35), inset 0 0 20px rgba(255, 42, 95, 0.14);
+        }
+
+        /* ゲーム用スタイルボタン */
         .btn-neon {
-            background: transparent;
-            border: 2px solid var(--neon-green);
-            color: var(--neon-green);
-            box-shadow: 0 0 10px var(--neon-green) inset, 0 0 10px var(--neon-green);
-            transition: all 0.2s;
+            background: linear-gradient(135deg, #00f5a0 0%, #00d9f5 100%);
+            color: #05131c;
+            box-shadow: 0 6px 25px rgba(0, 245, 160, 0.4), inset 0 2px 2px rgba(255, 255, 255, 0.5);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
         }
-        .btn-neon:hover, .btn-neon:active {
-            background: var(--neon-green);
-            color: #000;
-            box-shadow: 0 0 20px var(--neon-green) inset, 0 0 20px var(--neon-green);
+        .btn-neon:hover {
+            filter: brightness(1.08);
+            box-shadow: 0 8px 32px rgba(0, 245, 160, 0.6);
         }
+        .btn-neon:active {
+            transform: scale(0.95);
+        }
+
+        .btn-blue {
+            background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 22px rgba(6, 182, 212, 0.4), inset 0 2px 2px rgba(255, 255, 255, 0.3);
+            transition: transform 0.12s ease, filter 0.12s ease;
+        }
+        .btn-blue:hover {
+            filter: brightness(1.1);
+        }
+        .btn-blue:active {
+            transform: scale(0.96);
+        }
+
         .btn-stop {
-            background: transparent;
-            border: 4px solid var(--neon-red);
-            color: var(--neon-red);
-            box-shadow: 0 0 20px var(--neon-red) inset, 0 0 20px var(--neon-red);
-            text-shadow: 0 0 10px var(--neon-red);
+            background: linear-gradient(180deg, #ff3b5c 0%, #c80028 100%);
+            color: #ffffff;
+            border: 4px solid #ff99aa;
+            box-shadow: 0 12px 40px rgba(255, 30, 70, 0.65), inset 0 4px 10px rgba(255, 255, 255, 0.35);
+            transition: transform 0.08s ease;
         }
         .btn-stop:active {
-            background: var(--neon-red);
-            color: #000;
-            box-shadow: 0 0 40px var(--neon-red) inset, 0 0 40px var(--neon-red);
-        }
-        
-        @keyframes rainbow {
-            0% { color: #ff0000; }
-            17% { color: #ff8000; }
-            33% { color: #ffff00; }
-            50% { color: #00ff00; }
-            67% { color: #0000ff; }
-            84% { color: #4b0082; }
-            100% { color: #8f00ff; }
-        }
-        .text-rainbow {
-            animation: rainbow 2s infinite;
+            transform: scale(0.93);
         }
 
+        /* 結果画面の劇的グラデーション背景 */
+        .result-bg-perfect {
+            background: radial-gradient(circle at center, #fff275 0%, #f59e0b 45%, #92400e 100%);
+        }
+        .result-bg-safe {
+            background: radial-gradient(circle at center, #34d399 0%, #059669 50%, #064e3b 100%);
+        }
+        .result-bg-chicken {
+            background: radial-gradient(circle at center, #fcd34d 0%, #d97706 55%, #78350f 100%);
+        }
+        .result-bg-out {
+            background: radial-gradient(circle at center, #b91c1c 0%, #7f1d1d 55%, #2b0707 100%);
+        }
+        .result-bg-dobon {
+            background: repeating-linear-gradient(
+                -45deg,
+                #450a0a,
+                #450a0a 22px,
+                #1a0202 22px,
+                #1a0202 44px
+            );
+        }
+
+        /* 虹色アニメーション文字（ピタリ賞用） */
+        @keyframes rainbowText {
+            0% { color: #ffffff; text-shadow: 0 0 18px #ff0080, 0 4px 10px rgba(0,0,0,0.6); }
+            33% { color: #fff700; text-shadow: 0 0 18px #00f3ff, 0 4px 10px rgba(0,0,0,0.6); }
+            66% { color: #7dffb3; text-shadow: 0 0 18px #ffae00, 0 4px 10px rgba(0,0,0,0.6); }
+            100% { color: #ffffff; text-shadow: 0 0 18px #ff0080, 0 4px 10px rgba(0,0,0,0.6); }
+        }
+        .animate-rainbow {
+            animation: rainbowText 1.2s linear infinite;
+        }
+
+        /* ドボン時の画面シェイク */
+        @keyframes shakeHard {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            10% { transform: translate(-10px, -6px) rotate(-1.5deg); }
+            20% { transform: translate(10px, 6px) rotate(1.5deg); }
+            30% { transform: translate(-12px, 4px) rotate(-1deg); }
+            40% { transform: translate(12px, -4px) rotate(1deg); }
+            50% { transform: translate(-8px, 6px) rotate(-1.5deg); }
+            60% { transform: translate(8px, -6px) rotate(1.5deg); }
+            70% { transform: translate(-5px, 3px) rotate(0deg); }
+            80% { transform: translate(5px, -3px) rotate(0deg); }
+        }
+        .animate-shake {
+            animation: shakeHard 0.65s ease-in-out;
+        }
+
+        /* 鼓動アニメーション */
         @keyframes heartbeat {
-            0% { transform: scale(1); }
-            20% { transform: scale(1.1); }
-            40% { transform: scale(1); }
-            60% { transform: scale(1.1); }
-            80% { transform: scale(1); }
-            100% { transform: scale(1); }
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
         }
         .animate-heartbeat {
-            animation: heartbeat 1s infinite;
+            animation: heartbeat 2.2s ease-in-out infinite;
         }
 
-        .screen { display: none; }
-        .screen.active { display: flex; }
+        /* デンジャー脈動（4・5回戦計測中） */
+        @keyframes dangerPulse {
+            0%, 100% { box-shadow: inset 0 0 40px rgba(255, 0, 50, 0.25); }
+            50% { box-shadow: inset 0 0 110px rgba(255, 0, 50, 0.75); }
+        }
+        .danger-playing {
+            animation: dangerPulse 0.9s ease-in-out infinite;
+        }
 
-        #confetti-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 9999;
+        /* お邪魔メッセージのポップイン */
+        @keyframes popTrick {
+            0% { transform: scale(0.6) rotate(-4deg); opacity: 0; }
+            60% { transform: scale(1.08) rotate(2deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .animate-trick {
+            animation: popTrick 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        }
+
+        /* QRコード画像の中央寄せ */
+        #round-qrcode-container img,
+        #round-qrcode-container canvas,
+        #qr-zoom-container img,
+        #qr-zoom-container canvas {
+            margin: 0 auto;
+            display: block;
+            border-radius: 8px;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-4">
+<body class="flex flex-col items-center justify-center min-h-screen w-full">
 
-    <!-- 背景装飾 -->
-    <div class="fixed top-0 left-0 w-full h-full pointer-events-none z-[-1] opacity-20" style="background: radial-gradient(circle at center, #1a1a3a 0%, #050510 100%);"></div>
-    <div class="fixed top-0 left-0 w-full h-full pointer-events-none z-[-1]" style="background-image: linear-gradient(0deg, transparent 24%, rgba(0, 255, 255, 0.1) 25%, rgba(0, 255, 255, 0.1) 26%, transparent 27%, transparent 74%, rgba(0, 255, 255, 0.1) 75%, rgba(0, 255, 255, 0.1) 76%, transparent 77%, transparent), linear-gradient(90deg, transparent 24%, rgba(0, 255, 255, 0.1) 25%, rgba(0, 255, 255, 0.1) 26%, transparent 27%, transparent 74%, rgba(0, 255, 255, 0.1) 75%, rgba(0, 255, 255, 0.1) 76%, transparent 77%, transparent); background-size: 50px 50px;"></div>
+    <!-- 右上固定：サウンドミュートボタン -->
+    <button id="btn-sound-toggle" onclick="toggleMute()" class="fixed top-3 right-3 z-40 px-3 py-1.5 rounded-full bg-gray-900 bg-opacity-85 border border-gray-600 text-xs font-bold text-gray-200 hover:border-cyan-400 transition">
+        🔊 音ON
+    </button>
 
-    <canvas id="confetti-canvas"></canvas>
-
-    <!-- モーダル -->
-    <div id="modal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 hidden">
-        <div class="bg-gray-900 border-2 border-blue-500 rounded-xl p-6 max-w-sm w-full text-center neon-box">
-            <h3 id="modal-title" class="text-xl font-bold mb-4 neon-text-blue">Message</h3>
-            <p id="modal-message" class="mb-6 leading-relaxed"></p>
-            <button onclick="closeModal()" class="px-6 py-2 rounded font-bold btn-neon w-full">OK</button>
+    <!-- ==================== 1. TOP SCREEN (起動画面) ==================== -->
+    <div id="screen-top" class="screen active flex-col items-center justify-center w-full max-w-2xl min-h-screen px-5 py-10 text-center">
+        <div class="inline-block px-4 py-1.5 rounded-full bg-cyan-500 bg-opacity-15 border border-cyan-400 text-cyan-300 text-xs sm:text-sm font-black tracking-widest mb-4">
+            🎉 忘年会スペシャル・全5回戦トーナメント 🎉
         </div>
+
+        <h1 class="text-4xl sm:text-6xl font-digital font-black tracking-wider neon-text-blue mb-2 leading-tight">
+            TIME CHICKEN<br>RACE
+        </h1>
+        <p class="text-sm sm:text-base text-gray-300 font-bold mb-6">
+            3秒で見えなくなるストップウォッチを、己の体内時計だけでピタリ止めろ！
+        </p>
+
+        <!-- 全5回戦ルール一覧カード -->
+        <div class="w-full bg-gray-900 bg-opacity-85 rounded-2xl p-4 sm:p-5 neon-box text-left mb-7">
+            <p class="text-xs font-black text-cyan-300 tracking-widest mb-3 text-center">📋 本日の全5回戦公式ルール</p>
+            <div class="space-y-2 text-xs sm:text-sm">
+                <div class="flex items-center justify-between bg-gray-800 bg-opacity-80 rounded-xl px-3 py-2">
+                    <span class="font-black text-white">第1・2回戦</span>
+                    <span class="font-digital font-bold text-cyan-300">7.00秒</span>
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-900 text-emerald-300 font-bold text-xs">前後1秒以内セーフ</span>
+                </div>
+                <div class="flex items-center justify-between bg-gray-800 bg-opacity-80 rounded-xl px-3 py-2">
+                    <span class="font-black text-white">第3回戦</span>
+                    <span class="font-digital font-bold text-cyan-300">10.00秒</span>
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-900 text-emerald-300 font-bold text-xs">前後1秒以内セーフ</span>
+                </div>
+                <div class="flex items-center justify-between bg-red-950 bg-opacity-75 border border-red-800 rounded-xl px-3 py-2">
+                    <span class="font-black text-red-300">第4回戦 🔥</span>
+                    <span class="font-digital font-bold text-red-400">13.00秒</span>
+                    <span class="px-2 py-0.5 rounded-md bg-red-700 text-white font-black text-xs">オーバー即ドボン！</span>
+                </div>
+                <div class="flex items-center justify-between bg-red-950 bg-opacity-90 border border-yellow-500 rounded-xl px-3 py-2">
+                    <span class="font-black text-yellow-300">第5回戦 👑</span>
+                    <span class="font-digital font-bold text-yellow-300">15.00秒</span>
+                    <span class="px-2 py-0.5 rounded-md bg-red-600 text-white font-black text-xs">オーバー即ドボン！</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-4 w-full max-w-md">
+            <button onclick="enterHostStage(0)" class="py-4 px-6 rounded-2xl font-black text-lg sm:text-xl btn-neon w-full tracking-wider animate-heartbeat">
+                📺 プロジェクター（親機）を開始する
+            </button>
+            <button onclick="openTestGuest()" class="py-3.5 px-6 rounded-2xl font-bold text-sm sm:text-base btn-blue w-full">
+                📱 スマホ参加者画面をテスト体験する
+            </button>
+        </div>
+
+        <p class="text-gray-400 text-xs mt-5 leading-relaxed">
+            ※完全オフライン動作対応（通信エラーリスクゼロ）。<br>
+            毎回戦ごとに専用QRを発行するため、全員がご自身のスマホで安心して参加できます！
+        </p>
     </div>
 
-    <!-- ==================== TOP SCREEN ==================== -->
-    <div id="screen-top" class="screen active flex-col items-center justify-center w-full max-w-md">
-        <h1 class="text-4xl md:text-5xl font-digital font-black mb-2 neon-text-blue text-center leading-tight">TIME CHICKEN<br>RACE</h1>
-        <p class="text-gray-400 mb-12 text-sm text-center">ピタリ賞を狙え！体内時計バトル</p>
-        
-        <div class="flex flex-col gap-6 w-full px-4 text-center">
-            <p class="text-yellow-400 text-sm mb-2 border border-yellow-400 p-2 rounded">※この画面はプロジェクター投影用の親機画面です。<br>参加者はQRコードを読み取ってください。</p>
-            <button onclick="navTo('host-setup')" class="py-4 rounded-xl font-bold text-xl btn-neon w-full tracking-wider">ホスト設定へ進む</button>
+    <!-- QRコード全画面拡大オーバーレイ（広い会場で後ろの席からも読み取りやすくする機能） -->
+    <div id="qr-zoom-overlay" onclick="closeQrZoom()" class="fixed inset-0 bg-black bg-opacity-95 flex flex-col items-center justify-center z-50 hidden p-6 cursor-pointer">
+        <p id="qr-zoom-title" class="text-2xl sm:text-4xl font-black neon-text-green mb-4 text-center">第1回戦 専用QRコード</p>
+        <div class="bg-white p-5 sm:p-6 rounded-3xl shadow-2xl">
+            <div id="qr-zoom-container"></div>
         </div>
+        <p class="text-gray-300 text-sm sm:text-base font-bold mt-6 animate-pulse">※画面のどこかをタップすると閉じます</p>
     </div>
 
-    <!-- ==================== HOST SCREENS ==================== -->
-    <div id="screen-host-setup" class="screen flex-col items-center justify-center w-full max-w-2xl w-full">
-        <h2 class="text-3xl font-bold mb-8 neon-text-blue">ゲーム設定</h2>
-        <div class="w-full bg-gray-900 p-8 rounded-2xl neon-box flex flex-col items-center">
-            
-            <label class="block text-gray-300 mb-2">目標タイム（秒）</label>
-            <div class="flex items-center gap-4 mb-8">
-                <button onclick="adjustTarget(-1)" class="w-12 h-12 rounded-full bg-gray-700 text-xl font-bold">-</button>
-                <input type="number" id="host-target-time" value="10.0" step="0.1" class="w-32 bg-gray-800 border border-gray-700 rounded-lg p-4 text-center text-3xl font-digital text-white focus:outline-none" readonly>
-                <button onclick="adjustTarget(1)" class="w-12 h-12 rounded-full bg-gray-700 text-xl font-bold">+</button>
+    <!-- ==================== 2. HOST PROJECTOR STAGE (親機・毎回戦QR発行＆司会進行画面) ==================== -->
+    <div id="screen-host-projector" class="screen flex-col items-center justify-between w-full max-w-5xl px-4 py-5 min-h-screen">
+        <!-- 上部コントロール：ラウンド選択タブ＆お邪魔設定 -->
+        <div class="w-full flex flex-wrap items-center justify-center gap-2 mt-7 sm:mt-2">
+            <button onclick="enterHostStage(0)" id="host-tab-0" class="host-tab px-3.5 py-2 rounded-lg font-bold text-xs sm:text-sm border border-gray-600 bg-gray-900 text-gray-400 transition">1回戦 (7s)</button>
+            <button onclick="enterHostStage(1)" id="host-tab-1" class="host-tab px-3.5 py-2 rounded-lg font-bold text-xs sm:text-sm border border-gray-600 bg-gray-900 text-gray-400 transition">2回戦 (7s)</button>
+            <button onclick="enterHostStage(2)" id="host-tab-2" class="host-tab px-3.5 py-2 rounded-lg font-bold text-xs sm:text-sm border border-gray-600 bg-gray-900 text-gray-400 transition">3回戦 (10s)</button>
+            <button onclick="enterHostStage(3)" id="host-tab-3" class="host-tab px-3.5 py-2 rounded-lg font-bold text-xs sm:text-sm border border-gray-600 bg-gray-900 text-gray-400 transition">4回戦 (13s🔥)</button>
+            <button onclick="enterHostStage(4)" id="host-tab-4" class="host-tab px-3.5 py-2 rounded-lg font-bold text-xs sm:text-sm border border-gray-600 bg-gray-900 text-gray-400 transition">5回戦 (15s👑)</button>
+
+            <!-- お邪魔メッセージON/OFFトグル -->
+            <label class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-gray-900 border border-purple-500 text-xs font-bold text-purple-200 cursor-pointer hover:bg-purple-950 transition">
+                <input type="checkbox" id="opt-trick-mode" checked onchange="generateRoundQR()" class="w-4 h-4 accent-purple-400">
+                <span>お邪魔演出</span>
+            </label>
+            <button onclick="navTo('top')" class="px-3 py-2 rounded-lg text-xs font-bold border border-gray-600 text-gray-400 hover:text-white">TOP</button>
+        </div>
+
+        <!-- メインステージ表示 -->
+        <div id="host-stage-card" class="w-full flex-1 flex flex-col items-center justify-center my-4 p-5 sm:p-6 rounded-3xl bg-gray-900 bg-opacity-75 neon-box text-center relative overflow-hidden">
+            <div id="host-round-badge" class="px-5 py-1.5 rounded-full text-sm sm:text-base font-black tracking-widest mb-2 bg-cyan-400 text-black">
+                第1回戦 (1 / 5)
+            </div>
+            <p id="host-rule-banner" class="text-base sm:text-2xl font-black text-yellow-300 mb-4">
+                目標 7.00秒 【前後1.00秒以内セーフ！】
+            </p>
+
+            <!-- 【開始前エリア】この回戦専用のQRコード＆ルール案内 -->
+            <div id="host-qr-area" class="flex flex-col md:flex-row items-center justify-center gap-6 sm:gap-10 my-2 w-full">
+                <div onclick="openQrZoom()" title="クリックで全画面拡大" class="bg-white p-4 rounded-2xl shadow-2xl flex flex-col items-center cursor-pointer hover:scale-105 transition">
+                    <div id="round-qrcode-container"></div>
+                    <p id="qr-round-label" class="text-gray-900 font-black text-xs mt-2">第1回戦 専用QR（タップで拡大🔍）</p>
+                </div>
+                <div class="flex flex-col items-center md:items-start text-center md:text-left max-w-md">
+                    <p class="text-xs sm:text-sm font-bold text-cyan-300 tracking-widest mb-1">TARGET TIME</p>
+                    <div id="host-qr-target-text" class="text-5xl sm:text-7xl font-digital font-black neon-text-blue leading-none mb-3">
+                        7.00 SEC
+                    </div>
+                    <p class="text-sm sm:text-lg text-gray-200 font-bold leading-relaxed">
+                        この回戦に挑戦する方は、ご自身のスマホで左のQRコードを読み取ってください！
+                    </p>
+                    <p class="text-xs text-gray-400 mt-2">
+                        ※後ろの席で見づらい場合は、QRコードをクリックすると画面いっぱいに拡大できます。
+                    </p>
+                </div>
             </div>
 
-            <button onclick="generateQR()" class="w-full py-4 rounded-xl font-bold text-xl btn-neon">QRコードを作成</button>
-            <button onclick="navTo('top')" class="mt-4 text-gray-500 underline">戻る</button>
+            <!-- 【カウントダウン＆計測中エリア】巨大メインテキスト -->
+            <div id="host-countdown-area" class="hidden my-4 min-h-[180px] sm:min-h-[220px] flex flex-col items-center justify-center">
+                <h1 id="projector-text" class="text-6xl sm:text-8xl md:text-9xl font-digital font-black neon-text-blue leading-tight">
+                    3
+                </h1>
+                <p id="projector-subtext" class="text-base sm:text-2xl text-gray-200 mt-4 font-bold">
+                    スマホの「START」ボタンに指を置いて…
+                </p>
+            </div>
+
+            <!-- カウントダウン・アクションボタン -->
+            <div class="flex flex-wrap gap-3 sm:gap-4 justify-center mt-5">
+                <button onclick="startHostCountdown()" id="btn-host-start" class="py-4 px-8 sm:px-10 rounded-2xl font-black text-lg sm:text-2xl btn-neon">
+                    ▶ 全員準備OK！カウントダウン開始
+                </button>
+                <button onclick="resetHostStage()" id="btn-host-reset" class="hidden py-3.5 px-6 sm:px-8 rounded-2xl font-bold text-base sm:text-lg border-2 border-gray-400 text-gray-200 hover:bg-gray-800">
+                    ↺ QR再表示 / この回戦をやり直す
+                </button>
+                <button onclick="goNextHostRound()" id="btn-host-next" class="hidden py-3.5 px-8 sm:px-10 rounded-2xl font-black text-lg sm:text-2xl btn-blue">
+                    次の回戦へ（新QR発行） ➔
+                </button>
+            </div>
+        </div>
+
+        <!-- 司会者用・盛り上げ効果音ボード -->
+        <div class="w-full bg-gray-900 bg-opacity-90 border border-gray-700 rounded-2xl p-3 sm:p-4">
+            <p class="text-xs text-gray-400 font-bold mb-2 text-center">🎙️ 司会者用・盛り上げ効果音ボード（押すとプロジェクターPCから音が鳴ります）</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+                <button onclick="playDrumroll()" class="py-2.5 px-3 rounded-xl bg-purple-900 bg-opacity-70 border border-purple-400 text-purple-100 font-bold text-xs sm:text-sm hover:bg-purple-700 active:scale-95 transition">
+                    🥁 ドラムロール
+                </button>
+                <button onclick="triggerFanfare()" class="py-2.5 px-3 rounded-xl bg-yellow-700 bg-opacity-70 border border-yellow-400 text-yellow-100 font-bold text-xs sm:text-sm hover:bg-yellow-600 active:scale-95 transition">
+                    🎉 優勝＆紙吹雪！
+                </button>
+                <button onclick="playSafeSE()" class="py-2.5 px-3 rounded-xl bg-emerald-800 bg-opacity-70 border border-emerald-400 text-emerald-100 font-bold text-xs sm:text-sm hover:bg-emerald-700 active:scale-95 transition">
+                    ⭕ セーフ音
+                </button>
+                <button onclick="playDobonSE()" class="py-2.5 px-3 rounded-xl bg-red-900 bg-opacity-80 border border-red-500 text-red-100 font-bold text-xs sm:text-sm hover:bg-red-700 active:scale-95 transition">
+                    💣 ドボン爆発音！
+                </button>
+            </div>
         </div>
     </div>
 
-    <div id="screen-host-lobby" class="screen flex-col items-center justify-center w-full max-w-4xl py-10 h-screen overflow-hidden">
-        <h2 class="text-4xl font-bold mb-2 neon-text-green text-center">参加者を招待</h2>
-        <p class="text-gray-400 mb-8 text-center text-xl">スマホのカメラでこのQRコードを読み取ってください</p>
-        
-        <div class="bg-white p-4 rounded-xl mb-8" id="qrcode-container"></div>
-        
-        <div class="text-center mb-12">
-            <p class="text-gray-400">目標タイム</p>
-            <h2 id="display-target-time" class="text-5xl font-digital neon-text-blue">10.00 SEC</h2>
+    <!-- ==================== 3. GUEST ENTRY (参加者・名前入力) ==================== -->
+    <div id="screen-guest-name" class="screen flex-col items-center justify-center w-full min-h-screen px-4 py-8 text-center">
+        <span id="entry-round-badge" class="px-4 py-1.5 rounded-full bg-green-500 bg-opacity-20 border border-green-400 text-green-300 text-sm font-black mb-2">
+            第1回戦 エントリー
+        </span>
+        <p id="entry-rule-info" class="text-sm font-bold text-yellow-300 mb-5">目標 7.00秒 【前後1秒セーフ】</p>
+
+        <h2 class="text-3xl sm:text-4xl font-black mb-5 neon-text-green">プレイヤー登録</h2>
+        <div class="w-full max-w-sm bg-gray-900 bg-opacity-90 p-6 rounded-2xl neon-box">
+            <!-- テスト体験モード時のみ表示する回戦選択 -->
+            <div id="test-round-selector-box" class="hidden mb-5 pb-4 border-b border-gray-700 text-left">
+                <label for="test-round-select" class="block text-xs font-bold text-cyan-300 mb-1.5">
+                    🧪 テストする回戦を選択（本番QR読込時は自動固定）
+                </label>
+                <select id="test-round-select" onchange="onTestRoundChange()" class="w-full bg-gray-800 border border-cyan-500 rounded-lg p-2.5 text-sm font-bold text-white">
+                    <option value="0">第1回戦（7.00秒 / 前後1秒セーフ）</option>
+                    <option value="1">第2回戦（7.00秒 / 前後1秒セーフ）</option>
+                    <option value="2">第3回戦（10.00秒 / 前後1秒セーフ）</option>
+                    <option value="3">第4回戦（13.00秒 / オーバー即ドボン）</option>
+                    <option value="4">第5回戦（15.00秒 / オーバー即ドボン）</option>
+                </select>
+            </div>
+
+            <p class="text-gray-300 mb-4 text-sm">結果発表でみんなに見せる名前（ニックネーム）を入力してください</p>
+            <input type="text" id="guest-name-input" placeholder="例: ヤマダ" class="w-full bg-gray-800 border-2 border-gray-600 rounded-xl p-4 text-center text-2xl font-bold text-white focus:outline-none focus:border-green-400 mb-6" maxlength="10">
+            <button onclick="submitGuestName()" class="w-full py-4 rounded-xl font-black text-xl btn-neon">
+                この回戦に参加する！
+            </button>
         </div>
 
-        <button onclick="navTo('host-projector')" class="w-full max-w-md py-5 rounded-xl font-bold text-2xl btn-neon animate-heartbeat">全員の準備ができたら次へ</button>
-    </div>
-
-    <div id="screen-host-projector" class="screen flex-col items-center justify-center w-full max-w-4xl h-screen">
-        <h1 id="projector-text" class="text-7xl md:text-9xl font-digital font-black mb-12 neon-text-blue text-center leading-tight">ARE YOU<br>READY?</h1>
-        
-        <button onclick="startHostCountdown()" id="btn-host-start" class="mt-12 py-6 px-16 rounded-xl font-bold text-4xl btn-neon">カウントダウン開始</button>
-        <button onclick="navTo('top')" class="mt-12 text-gray-500 underline">最初に戻る</button>
-    </div>
-
-
-    <!-- ==================== GUEST SCREENS ==================== -->
-    <div id="screen-guest-name" class="screen flex-col items-center justify-center w-full h-screen px-4 text-center">
-        <h2 class="text-3xl font-bold mb-8 neon-text-green">エントリー</h2>
-        <div class="w-full max-w-sm bg-gray-900 p-6 rounded-2xl neon-box">
-            <p class="text-gray-300 mb-4">あなたの名前（ニックネーム）を入力してください</p>
-            <input type="text" id="guest-name-input" placeholder="例: ヤマダ" class="w-full bg-gray-800 border border-gray-700 rounded-lg p-4 text-center text-xl text-white focus:outline-none focus:border-[var(--neon-green)] mb-6" maxlength="10">
-            <button onclick="submitGuestName()" class="w-full py-4 rounded-xl font-bold text-xl btn-neon">準備完了</button>
-        </div>
-    </div>
-
-    <div id="screen-guest-ready" class="screen flex-col items-center justify-center w-full h-screen px-4 text-center">
-        <h2 class="text-2xl font-bold mb-2 text-gray-300"><span id="display-player-name" class="neon-text-green text-3xl"></span> 選手</h2>
-        <h2 class="text-3xl font-bold mb-4 neon-text-green">準備完了！</h2>
-        <p class="text-xl text-gray-300 mb-8">目標タイム: <span id="ready-target-display" class="font-digital text-3xl text-white">10.00</span> 秒</p>
-        
-        <button onclick="startGuestTimer()" class="w-64 h-64 rounded-full font-black text-5xl btn-neon flex items-center justify-center select-none" style="outline: none; -webkit-tap-highlight-color: transparent;">
-            START
+        <button id="btn-back-top-from-test" onclick="navTo('top')" class="hidden mt-5 text-xs text-gray-400 underline">
+            ← トップ画面に戻る
         </button>
-        <p class="mt-8 text-gray-400">プロジェクターの「START!」の<br>合図に合わせて押してください</p>
     </div>
 
-    <div id="screen-guest-playing" class="screen flex-col items-center justify-center w-full h-screen px-4 pb-20">
-        <p class="text-xl text-gray-400 mb-2">TARGET: <span id="guest-target-display" class="font-digital font-bold text-white">10.00</span>s</p>
-        
-        <div class="flex items-baseline justify-center mb-12 h-32">
-            <span id="stopwatch-display" class="text-7xl font-digital font-black neon-text-blue">0.00</span>
+    <!-- ==================== 4. GUEST READY (参加者・待機画面：QRで指定された回戦に固定) ==================== -->
+    <div id="screen-guest-ready" class="screen flex-col items-center justify-between w-full min-h-screen max-w-md px-4 py-6 text-center">
+        <!-- ヘッダー：選手名＆今回の固定ルール表示 -->
+        <div class="w-full mt-7">
+            <p class="text-sm text-gray-400 mb-3">
+                PLAYER: <span id="display-player-name" class="neon-text-green text-xl font-black ml-1"></span>
+            </p>
+
+            <!-- 現在のラウンドルール表示（誤操作防止のためQRの回戦に完全固定） -->
+            <div id="guest-ready-rule-box" class="bg-gray-900 bg-opacity-90 rounded-2xl p-5 border-2 border-cyan-400 shadow-lg">
+                <p id="ready-round-title" class="text-base font-black text-cyan-300 mb-1">第1回戦</p>
+                <p class="text-5xl font-digital font-black text-white my-2">
+                    <span id="ready-target-display">7.00</span> <span class="text-xl">秒</span>
+                </p>
+                <p id="ready-rule-desc" class="text-sm font-bold text-green-300">前後1.00秒以内（6.00〜8.00秒）セーフ！</p>
+            </div>
         </div>
 
-        <button id="btn-stop-timer" class="w-64 h-64 rounded-full font-black text-4xl btn-stop flex items-center justify-center select-none" style="outline: none; -webkit-tap-highlight-color: transparent;">
-            STOP!
-        </button>
+        <!-- 巨大STARTボタン -->
+        <div class="my-6 flex flex-col items-center">
+            <button onclick="startGuestTimer()" class="w-56 h-56 sm:w-64 sm:h-64 rounded-full font-black text-5xl btn-neon flex flex-col items-center justify-center select-none shadow-2xl">
+                <span>START</span>
+                <span class="text-xs font-bold tracking-widest mt-1 opacity-80">合図でタップ！</span>
+            </button>
+            <p class="mt-4 text-xs sm:text-sm text-gray-300 font-bold">
+                プロジェクターの「START!」の合図で押してください
+            </p>
+        </div>
 
-        <p class="mt-12 text-sm text-gray-500 text-center">※3秒経過すると時間が隠れます。<br>感覚を研ぎ澄ませ！</p>
+        <!-- このスマホの戦績バー（同じ携帯で複数回戦に参加した場合の記録） -->
+        <div class="w-full bg-gray-900 bg-opacity-90 rounded-xl p-3 border border-gray-700">
+            <div class="flex justify-between items-center mb-1.5">
+                <span class="text-xs font-bold text-gray-400">📊 このスマホの戦績</span>
+                <button onclick="showScoreCardModal()" class="text-xs text-cyan-400 underline font-bold">詳細を見る</button>
+            </div>
+            <div id="guest-history-badges" class="grid grid-cols-5 gap-1.5 text-[11px] font-bold">
+                <!-- JSで動的に描画 -->
+            </div>
+        </div>
     </div>
 
-    <!-- ここが表示されなくなっていた部分です -->
-    <div id="screen-guest-finished" class="screen flex-col items-center justify-center w-full h-screen px-4 text-center transition-colors duration-500">
-        <h2 id="result-title" class="text-4xl font-black mb-4 text-white">RESULT</h2>
-        
-        <div class="mb-8">
-            <p class="text-gray-200 text-xl mb-1"><span id="result-player-name" class="font-bold text-3xl"></span> の記録</p>
-            <h1 id="result-time" class="text-7xl md:text-8xl font-digital font-black mb-2 drop-shadow-lg">10.00s</h1>
-            <p id="result-diff" class="text-3xl font-bold"></p>
+    <!-- ==================== 5. GUEST PLAYING (参加者・計測中画面) ==================== -->
+    <div id="screen-guest-playing" class="screen flex-col items-center justify-between w-full min-h-screen px-4 py-8 text-center">
+        <!-- 上部：今回の目標リマインド -->
+        <div class="w-full max-w-md mt-6">
+            <div id="playing-round-pill" class="inline-block px-4 py-1 rounded-full bg-cyan-900 border border-cyan-400 text-cyan-200 text-xs font-black mb-2">
+                第1回戦：目標 7.00秒
+            </div>
+            <p id="playing-rule-reminder" class="text-sm font-bold text-yellow-300">前後1.00秒以内でセーフ！</p>
         </div>
 
-        <div id="wait-message" class="p-6 border-4 border-dashed rounded-xl bg-opacity-50 w-full max-w-sm">
-            <p class="text-xl font-bold text-white mb-2">司会者の指示があるまで</p>
-            <p class="text-3xl font-black text-white animate-pulse">この画面のまま待機！</p>
+        <!-- 中央：タイマー表示＆お邪魔メッセージエリア -->
+        <div class="w-full max-w-md flex flex-col items-center justify-center my-4">
+            <div id="stopwatch-display" class="text-7xl sm:text-8xl font-digital font-black neon-text-blue tracking-wider select-none">
+                0.00
+            </div>
+            <p id="blind-status-text" class="text-sm font-bold text-gray-400 mt-3 h-6">
+                3秒経過でタイムが隠れます…
+            </p>
+
+            <!-- 心理戦・お邪魔メッセージ表示枠 -->
+            <div class="h-16 flex items-center justify-center mt-3 w-full">
+                <div id="trick-message-box" class="hidden px-4 py-2 rounded-2xl bg-purple-900 bg-opacity-90 border-2 border-pink-400 text-yellow-200 font-black text-base sm:text-lg shadow-xl">
+                </div>
+            </div>
         </div>
 
-        <button onclick="navTo('guest-ready')" class="mt-8 py-4 px-8 rounded-full border-2 border-white text-white font-bold hover:bg-white hover:text-black transition w-full max-w-sm">もう一度挑戦する</button>
-        <button onclick="navTo('top')" class="mt-6 text-gray-300 underline text-sm">トップに戻る</button>
+        <!-- 下部：超巨大STOPボタン -->
+        <div class="w-full max-w-md mb-4">
+            <button onclick="stopGuestTimer()" class="w-full h-36 sm:h-40 rounded-3xl font-black text-5xl sm:text-6xl btn-stop tracking-widest select-none">
+                STOP!!
+            </button>
+            <p class="text-xs text-gray-400 mt-3">ここだ！と思ったら迷わずタップ！</p>
+        </div>
     </div>
 
+    <!-- ==================== 6. GUEST RESULT (参加者・結果発表画面：タイム永久固定表示) ==================== -->
+    <div id="screen-guest-result" class="screen flex-col items-center justify-between w-full min-h-screen px-4 py-6 text-center relative overflow-hidden">
+        <!-- ドボン時ひび割れ演出SVGオーバーレイ -->
+        <svg id="dobon-crack-overlay" class="hidden fixed inset-0 w-full h-full pointer-events-none z-0 opacity-45" viewBox="0 0 400 800" preserveAspectRatio="none">
+            <path d="M200,0 L185,120 L230,210 L170,340 L220,460 L150,620 L205,800" stroke="#000000" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <path d="M185,120 L70,190 L0,175" stroke="#000000" stroke-width="5" fill="none"/>
+            <path d="M230,210 L340,260 L400,240" stroke="#000000" stroke-width="5" fill="none"/>
+            <path d="M170,340 L50,410 L0,450" stroke="#000000" stroke-width="6" fill="none"/>
+            <path d="M220,460 L350,530 L400,590" stroke="#000000" stroke-width="6" fill="none"/>
+            <path d="M200,0 L185,120 L230,210 L170,340 L220,460 L150,620 L205,800" stroke="#ff3b5c" stroke-width="2" fill="none"/>
+        </svg>
 
+        <!-- 上部：選手名＆回戦バッジ -->
+        <div class="w-full max-w-md z-10 mt-6">
+            <div id="result-round-badge" class="inline-block px-4 py-1 rounded-full bg-black bg-opacity-50 border border-white border-opacity-40 text-white text-xs sm:text-sm font-black mb-2">
+                第1回戦（目標 7.00秒）
+            </div>
+            <p class="text-2xl sm:text-3xl font-black text-white drop-shadow-lg">
+                <span id="result-player-name"></span>
+            </p>
+        </div>
+
+        <!-- 中央：巨大判定＆永久表示されるタイム・誤差 -->
+        <div class="w-full max-w-md z-10 my-3 flex flex-col items-center">
+            <div id="result-status-title" class="text-5xl sm:text-6xl font-digital font-black tracking-wider drop-shadow-xl mb-3">
+                SAFE!!
+            </div>
+
+            <!-- タイム強調カード（遠くから掲げてもはっきり見える） -->
+            <div class="w-full bg-black bg-opacity-65 backdrop-blur-sm rounded-3xl p-5 sm:p-6 border-2 border-white border-opacity-50 shadow-2xl">
+                <p class="text-xs font-bold text-gray-300 tracking-widest mb-1">YOUR STOP TIME</p>
+                <div class="flex items-baseline justify-center gap-1">
+                    <span id="result-time" class="text-7xl sm:text-8xl font-digital font-black text-white leading-none drop-shadow-lg">7.00</span>
+                    <span class="text-2xl font-black text-gray-200">秒</span>
+                </div>
+                <div id="result-diff" class="mt-3 inline-block px-4 py-1.5 rounded-full bg-white bg-opacity-15 text-lg sm:text-xl font-black text-yellow-300">
+                    目標との差: +0.00 秒
+                </div>
+            </div>
+
+            <p id="result-comment" class="mt-4 text-base sm:text-lg font-black text-white drop-shadow-md px-2">
+                ナイス体内時計！見事クリア！！
+            </p>
+        </div>
+
+        <!-- 下部：待機案内＆誤タップ防止付き操作ボタン -->
+        <div class="w-full max-w-md z-10 flex flex-col items-center gap-3 mb-2">
+            <div class="w-full py-3 px-4 rounded-xl bg-black bg-opacity-55 border-2 border-dashed border-white border-opacity-80">
+                <p class="text-sm sm:text-base font-black text-white">
+                    📱 司会者の合図までこのままスマホを掲げてください！
+                </p>
+                <p class="text-xs text-yellow-200 font-bold mt-1">
+                    ※次の回戦へ参加する際は、プロジェクターの新しいQRコードを読み取ってください
+                </p>
+            </div>
+
+            <div class="flex gap-2 w-full">
+                <button onclick="showScoreCardModal()" class="flex-1 py-3 px-4 rounded-xl bg-white bg-opacity-95 text-black font-black text-sm shadow-lg hover:bg-white active:scale-95 transition">
+                    📊 このスマホの戦績を見る
+                </button>
+                <button onclick="confirmRetryRound()" class="py-3 px-4 rounded-xl bg-black bg-opacity-65 border border-white border-opacity-60 text-white font-bold text-sm hover:bg-opacity-85">
+                    やり直す
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 共通カスタムモーダル（alert/confirm代替） ==================== -->
+    <div id="custom-modal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 hidden p-4">
+        <div class="w-full max-w-sm bg-gray-900 border-2 border-cyan-400 rounded-2xl p-6 text-center shadow-2xl">
+            <h3 id="modal-title" class="text-xl font-black text-cyan-300 mb-3">お知らせ</h3>
+            <p id="modal-message" class="text-sm text-gray-200 whitespace-pre-line mb-6 leading-relaxed"></p>
+            <div class="flex gap-3 justify-center">
+                <button id="modal-btn-cancel" onclick="closeModal()" class="hidden flex-1 py-3 rounded-xl bg-gray-700 text-gray-200 font-bold text-sm hover:bg-gray-600">
+                    キャンセル
+                </button>
+                <button id="modal-btn-ok" onclick="onModalOk()" class="flex-1 py-3 rounded-xl btn-neon font-black text-sm">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 戦績カードモーダル ==================== -->
+    <div id="scorecard-modal" class="fixed inset-0 bg-black bg-opacity-85 flex items-center justify-center z-50 hidden p-4">
+        <div class="w-full max-w-md bg-gray-900 border-2 border-yellow-400 rounded-3xl p-5 sm:p-6 text-center shadow-2xl max-h-[90vh] overflow-y-auto">
+            <h3 class="text-xl sm:text-2xl font-black neon-text-gold mb-1">📊 プレイヤー戦績カード</h3>
+            <p id="scorecard-player-name" class="text-sm font-bold text-cyan-300 mb-4"></p>
+
+            <div id="scorecard-list" class="space-y-2 text-left mb-4">
+                <!-- JSで全5回戦の結果を挿入 -->
+            </div>
+
+            <div class="bg-gray-800 rounded-2xl p-3 border border-gray-700 mb-5 flex justify-around text-center">
+                <div>
+                    <p class="text-[11px] text-gray-400 font-bold">クリア数</p>
+                    <p id="scorecard-clear-count" class="text-xl font-digital font-black text-emerald-400">0 / 5</p>
+                </div>
+                <div>
+                    <p class="text-[11px] text-gray-400 font-bold">合計誤差（参加分）</p>
+                    <p id="scorecard-total-diff" class="text-xl font-digital font-black text-yellow-300">0.00 秒</p>
+                </div>
+            </div>
+
+            <div class="flex gap-2">
+                <button onclick="confirmClearHistory()" class="py-3 px-4 rounded-xl bg-gray-800 border border-gray-600 text-gray-300 font-bold text-xs hover:bg-gray-700">
+                    戦績リセット
+                </button>
+                <button onclick="closeScoreCardModal()" class="flex-1 py-3 rounded-xl btn-neon font-black text-sm">
+                    閉じる
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
     <script>
-        // --- 共通ステータス ---
-        let targetTime = 10.0;
-        
-        // --- ゲスト用ステータス ---
+        // ==========================================
+        // 1. 全5回戦 公式ルール定義
+        // ==========================================
+        const ROUNDS = [
+            {
+                num: 1,
+                name: "第1回戦",
+                target: 7.00,
+                type: "range",        // 前後1.00秒以内セーフ
+                tolerance: 1.00,
+                blindAfter: 3.00,
+                ruleShort: "前後1秒以内セーフ",
+                ruleFull: "前後1.00秒以内（6.00〜8.00秒）セーフ！"
+            },
+            {
+                num: 2,
+                name: "第2回戦",
+                target: 7.00,
+                type: "range",
+                tolerance: 1.00,
+                blindAfter: 3.00,
+                ruleShort: "前後1秒以内セーフ",
+                ruleFull: "前後1.00秒以内（6.00〜8.00秒）セーフ！"
+            },
+            {
+                num: 3,
+                name: "第3回戦",
+                target: 10.00,
+                type: "range",
+                tolerance: 1.00,
+                blindAfter: 3.00,
+                ruleShort: "前後1秒以内セーフ",
+                ruleFull: "前後1.00秒以内（9.00〜11.00秒）セーフ！"
+            },
+            {
+                num: 4,
+                name: "第4回戦 🔥",
+                target: 13.00,
+                type: "dobon",        // オーバー即ドボン
+                tolerance: 0,
+                blindAfter: 3.00,
+                ruleShort: "オーバー即ドボン！",
+                ruleFull: "13.00秒を超えたら即ドボン！ギリギリを攻めろ！"
+            },
+            {
+                num: 5,
+                name: "第5回戦 👑 FINAL",
+                target: 15.00,
+                type: "dobon",
+                tolerance: 0,
+                blindAfter: 3.00,
+                ruleShort: "オーバー即ドボン！",
+                ruleFull: "15.00秒を超えたら即ドボン！最終決戦！"
+            }
+        ];
+
+        // 心理戦・お邪魔メッセージ集（ブラインド発動後にランダム出現）
+        const TRICK_MESSAGES = [
+            "えっ、もう過ぎたよ！？😱",
+            "今だ！！押せ！！！👆",
+            "まだ早い…いや、もう遅い！？",
+            "周りの人みんなもう止めたよ？👀",
+            "ちょっと数えるの速くない？🤔",
+            "ドボンするよ！！急いで！！💣",
+            "あと1秒…いや3秒かも？😈",
+            "落ち着け…深呼吸…してる場合か！",
+            "絶対オーバーしてるって！！💦",
+            "ピタリ賞の予感がする…✨"
+        ];
+
+        // ==========================================
+        // 2. アプリ状態管理
+        // ==========================================
+        // ホスト状態
+        let currentHostRoundIdx = 0;
+        let hostCountdownTimer = null;
+        let trickOptionEnabled = true;
+
+        // ゲスト状態
         let guestName = "";
+        let currentGuestRoundIdx = 0;
+        let isRoundLockedByQR = false;
         let stopwatchStartTime = 0;
         let stopwatchRAF = null;
-        let myStoppedTime = null;
         let isBlinded = false;
+        let trickInterval = null;
 
-        // --- ユーティリティ関数 ---
-        window.navTo = (screenName) => {
-            document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
-            document.getElementById(`screen-${screenName}`).classList.add('active');
+        // 戦績保存（同じスマホで複数回戦のQRを読み込んでも引き継ぐ）
+        let guestResults = [null, null, null, null, null];
+        const STORAGE_KEY_NAME = "chicken_race_player_name_v2";
+        const STORAGE_KEY_RESULTS = "chicken_race_results_v2";
+
+        // 音声状態
+        let isMuted = false;
+        let audioInitialized = false;
+        let synth = null;
+        let polySynth = null;
+        let noiseSynth = null;
+
+        // モーダルコールバック
+        let modalConfirmCallback = null;
+
+        // ==========================================
+        // 3. サウンドエンジン（Tone.js・外部音源不要）
+        // ==========================================
+        function initAudio() {
+            if (audioInitialized || typeof Tone === "undefined") return;
+            try {
+                Tone.start();
+                synth = new Tone.Synth({
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.01, decay: 0.15, sustain: 0.1, release: 0.2 }
+                }).toDestination();
+
+                polySynth = new Tone.PolySynth(Tone.Synth).toDestination();
+                polySynth.volume.value = -6;
+
+                noiseSynth = new Tone.NoiseSynth({
+                    noise: { type: "brown" },
+                    envelope: { attack: 0.01, decay: 0.55, sustain: 0 }
+                }).toDestination();
+                noiseSynth.volume.value = -4;
+
+                audioInitialized = true;
+            } catch (e) {
+                // ブラウザ制限等で音声初期化できなくてもアプリ動作は止めない
+            }
+        }
+
+        window.toggleMute = () => {
+            isMuted = !isMuted;
+            const btn = document.getElementById('btn-sound-toggle');
+            btn.innerText = isMuted ? "🔇 音OFF" : "🔊 音ON";
+            btn.className = isMuted
+                ? "fixed top-3 right-3 z-40 px-3 py-1.5 rounded-full bg-red-950 bg-opacity-90 border border-red-500 text-xs font-bold text-red-200 transition"
+                : "fixed top-3 right-3 z-40 px-3 py-1.5 rounded-full bg-gray-900 bg-opacity-85 border border-gray-600 text-xs font-bold text-gray-200 hover:border-cyan-400 transition";
         };
 
-        window.showModal = (title, message) => {
+        function playBeep(note = "A4", duration = "16n") {
+            if (isMuted) return;
+            initAudio();
+            try {
+                if (synth) synth.triggerAttackRelease(note, duration);
+            } catch (e) {}
+        }
+
+        function playStartSE() {
+            if (isMuted) return;
+            initAudio();
+            try {
+                if (synth) synth.triggerAttackRelease("A5", "4n");
+            } catch (e) {}
+        }
+
+        window.playDrumroll = () => {
+            if (isMuted) return;
+            initAudio();
+            try {
+                if (!noiseSynth) return;
+                const now = Tone.now();
+                for (let i = 0; i < 20; i++) {
+                    noiseSynth.triggerAttackRelease("32n", now + i * 0.085);
+                }
+                if (synth) synth.triggerAttackRelease("C5", "4n", now + 20 * 0.085 + 0.05);
+            } catch (e) {}
+        };
+
+        window.playSafeSE = () => {
+            if (isMuted) return;
+            initAudio();
+            try {
+                if (!polySynth) return;
+                const now = Tone.now();
+                polySynth.triggerAttackRelease(["C5", "E5"], "8n", now);
+                polySynth.triggerAttackRelease(["G5", "C6"], "4n", now + 0.14);
+            } catch (e) {}
+        };
+
+        window.playDobonSE = () => {
+            if (isMuted) return;
+            initAudio();
+            try {
+                const now = Tone.now();
+                if (noiseSynth) noiseSynth.triggerAttackRelease("2n", now);
+                if (synth) {
+                    synth.triggerAttackRelease("G2", "8n", now);
+                    synth.triggerAttackRelease("Eb2", "2n", now + 0.15);
+                }
+            } catch (e) {}
+        };
+
+        function playOutSE() {
+            if (isMuted) return;
+            initAudio();
+            try {
+                if (!synth) return;
+                const now = Tone.now();
+                synth.triggerAttackRelease("E3", "8n", now);
+                synth.triggerAttackRelease("C3", "4n", now + 0.16);
+            } catch (e) {}
+        }
+
+        window.triggerFanfare = () => {
+            fireConfetti();
+            if (isMuted) return;
+            initAudio();
+            try {
+                if (!polySynth) return;
+                const now = Tone.now();
+                polySynth.triggerAttackRelease(["C5", "E5", "G5"], "8n", now);
+                polySynth.triggerAttackRelease(["C5", "E5", "G5"], "8n", now + 0.14);
+                polySynth.triggerAttackRelease(["D5", "F5", "A5"], "8n", now + 0.28);
+                polySynth.triggerAttackRelease(["E5", "G5", "C6"], "2n", now + 0.44);
+            } catch (e) {}
+        };
+
+        function fireConfetti() {
+            if (typeof confetti !== "function") return;
+            try {
+                confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } });
+                setTimeout(() => {
+                    confetti({ particleCount: 70, angle: 60, spread: 60, origin: { x: 0 } });
+                    confetti({ particleCount: 70, angle: 120, spread: 60, origin: { x: 1 } });
+                }, 280);
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 4. ローカル保存＆画面遷移＆モーダル管理
+        // ==========================================
+        function loadSavedGuestData() {
+            try {
+                const savedName = localStorage.getItem(STORAGE_KEY_NAME);
+                if (savedName) {
+                    guestName = savedName;
+                    const inputEl = document.getElementById('guest-name-input');
+                    if (inputEl && !inputEl.value) inputEl.value = savedName;
+                }
+                const savedResults = localStorage.getItem(STORAGE_KEY_RESULTS);
+                if (savedResults) {
+                    const parsed = JSON.parse(savedResults);
+                    if (Array.isArray(parsed) && parsed.length === ROUNDS.length) {
+                        guestResults = parsed;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function saveGuestData() {
+            try {
+                if (guestName) localStorage.setItem(STORAGE_KEY_NAME, guestName);
+                localStorage.setItem(STORAGE_KEY_RESULTS, JSON.stringify(guestResults));
+            } catch (e) {}
+        }
+
+        window.navTo = (screenName) => {
+            if (hostCountdownTimer) {
+                clearInterval(hostCountdownTimer);
+                hostCountdownTimer = null;
+            }
+            if (stopwatchRAF) {
+                cancelAnimationFrame(stopwatchRAF);
+                stopwatchRAF = null;
+            }
+            if (trickInterval) {
+                clearInterval(trickInterval);
+                trickInterval = null;
+            }
+            closeQrZoom();
+
+            document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+            const target = document.getElementById(`screen-${screenName}`);
+            if (target) target.classList.add('active');
+            window.scrollTo(0, 0);
+        };
+
+        function showModal(title, message, onConfirm = null, showCancel = false) {
             document.getElementById('modal-title').innerText = title;
             document.getElementById('modal-message').innerText = message;
-            document.getElementById('modal').classList.remove('hidden');
-        };
+            const cancelBtn = document.getElementById('modal-btn-cancel');
+            if (showCancel) {
+                cancelBtn.classList.remove('hidden');
+            } else {
+                cancelBtn.classList.add('hidden');
+            }
+            modalConfirmCallback = onConfirm;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
 
         window.closeModal = () => {
-            document.getElementById('modal').classList.add('hidden');
+            document.getElementById('custom-modal').classList.add('hidden');
+            modalConfirmCallback = null;
         };
 
-        // --- ホスト用関数 ---
-        window.adjustTarget = (delta) => {
-            targetTime += delta;
-            if(targetTime < 3.0) targetTime = 3.0; // 最小3秒
-            if(targetTime > 60.0) targetTime = 60.0;
-            document.getElementById('host-target-time').value = targetTime.toFixed(1);
+        window.onModalOk = () => {
+            const cb = modalConfirmCallback;
+            closeModal();
+            if (typeof cb === "function") cb();
         };
 
-        window.generateQR = () => {
-            const container = document.getElementById('qrcode-container');
-            container.innerHTML = ''; // クリア
-            
-            // 現在のURLにパラメータを付与してQR用URLを作成
+        // ==========================================
+        // 5. ホスト（親機）ロジック
+        // ==========================================
+        function getRoundJoinUrl(roundIdx) {
+            const trickCheckbox = document.getElementById('opt-trick-mode');
+            trickOptionEnabled = trickCheckbox ? trickCheckbox.checked : true;
             const baseUrl = window.location.href.split('?')[0];
-            const joinUrl = `${baseUrl}?t=${targetTime}`;
+            return `${baseUrl}?mode=guest&round=${roundIdx}&trick=${trickOptionEnabled ? 1 : 0}`;
+        }
 
-            // QRコードの生成
-            new QRCode(container, {
-                text: joinUrl,
-                width: 250,
-                height: 250,
-                colorDark : "#000000",
-                colorLight : "#ffffff",
-                correctLevel : QRCode.CorrectLevel.H
+        window.generateRoundQR = () => {
+            const container = document.getElementById('round-qrcode-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const r = ROUNDS[currentHostRoundIdx];
+            const joinUrl = getRoundJoinUrl(currentHostRoundIdx);
+            document.getElementById('qr-round-label').innerText = `第${r.num}回戦 専用QR（タップで拡大🔍）`;
+
+            try {
+                if (typeof QRCode === "undefined") {
+                    throw new Error("QRCode library unavailable");
+                }
+                new QRCode(container, {
+                    text: joinUrl,
+                    width: 210,
+                    height: 210,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } catch (e) {
+                container.innerHTML = `<p class="text-red-600 text-xs p-3 break-all max-w-[210px]">QR生成できませんでした。<br>${joinUrl}</p>`;
+            }
+        };
+
+        window.openQrZoom = () => {
+            const overlay = document.getElementById('qr-zoom-overlay');
+            const zoomContainer = document.getElementById('qr-zoom-container');
+            const zoomTitle = document.getElementById('qr-zoom-title');
+            if (!overlay || !zoomContainer) return;
+
+            const r = ROUNDS[currentHostRoundIdx];
+            const joinUrl = getRoundJoinUrl(currentHostRoundIdx);
+
+            zoomTitle.innerText = `第${r.num}回戦（目標 ${r.target.toFixed(2)}秒）専用QRコード`;
+            zoomContainer.innerHTML = '';
+            const size = Math.min(340, Math.max(200, window.innerWidth - 90));
+
+            try {
+                new QRCode(zoomContainer, {
+                    text: joinUrl,
+                    width: size,
+                    height: size,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } catch (e) {
+                zoomContainer.innerHTML = `<p class="text-red-600 text-xs p-4 break-all">${joinUrl}</p>`;
+            }
+            overlay.classList.remove('hidden');
+        };
+
+        window.closeQrZoom = () => {
+            const overlay = document.getElementById('qr-zoom-overlay');
+            if (overlay) overlay.classList.add('hidden');
+        };
+
+        window.enterHostStage = (roundIdx) => {
+            initAudio();
+            currentHostRoundIdx = roundIdx;
+            navTo('host-projector');
+            renderHostStage();
+        };
+
+        function renderHostStage() {
+            const r = ROUNDS[currentHostRoundIdx];
+
+            // タブのハイライト更新
+            document.querySelectorAll('.host-tab').forEach((btn, idx) => {
+                if (idx === currentHostRoundIdx) {
+                    btn.className = r.type === 'dobon'
+                        ? "host-tab px-3.5 py-2 rounded-lg font-black text-xs sm:text-sm border-2 border-red-500 bg-red-900 text-white shadow-lg"
+                        : "host-tab px-3.5 py-2 rounded-lg font-black text-xs sm:text-sm border-2 border-cyan-400 bg-cyan-900 text-white shadow-lg";
+                } else {
+                    btn.className = "host-tab px-3.5 py-2 rounded-lg font-bold text-xs sm:text-sm border border-gray-600 bg-gray-900 text-gray-400 hover:text-white transition";
+                }
             });
 
-            document.getElementById('display-target-time').innerText = `${targetTime.toFixed(2)} SEC`;
-            navTo('host-lobby');
-        };
+            const card = document.getElementById('host-stage-card');
+            const badge = document.getElementById('host-round-badge');
+            const banner = document.getElementById('host-rule-banner');
+            const qrArea = document.getElementById('host-qr-area');
+            const countdownArea = document.getElementById('host-countdown-area');
+            const qrTargetText = document.getElementById('host-qr-target-text');
+
+            if (r.type === 'dobon') {
+                card.className = "w-full flex-1 flex flex-col items-center justify-center my-4 p-5 sm:p-6 rounded-3xl bg-red-950 bg-opacity-50 neon-box-red text-center relative overflow-hidden";
+                badge.className = "px-5 py-1.5 rounded-full text-sm sm:text-base font-black tracking-widest mb-2 bg-red-600 text-white animate-pulse";
+                qrTargetText.className = "text-5xl sm:text-7xl font-digital font-black neon-text-red leading-none mb-3";
+            } else {
+                card.className = "w-full flex-1 flex flex-col items-center justify-center my-4 p-5 sm:p-6 rounded-3xl bg-gray-900 bg-opacity-75 neon-box text-center relative overflow-hidden";
+                badge.className = "px-5 py-1.5 rounded-full text-sm sm:text-base font-black tracking-widest mb-2 bg-cyan-400 text-black";
+                qrTargetText.className = "text-5xl sm:text-7xl font-digital font-black neon-text-blue leading-none mb-3";
+            }
+
+            badge.innerText = `${r.name} (${r.num} / 5)`;
+            banner.innerText = `目標 ${r.target.toFixed(2)}秒 【${r.ruleFull}】`;
+            qrTargetText.innerText = `${r.target.toFixed(2)} SEC`;
+
+            // 開始前は専用QRコードを表示
+            qrArea.classList.remove('hidden');
+            countdownArea.classList.add('hidden');
+            generateRoundQR();
+
+            // ボタンリセット
+            const btnStart = document.getElementById('btn-host-start');
+            const btnReset = document.getElementById('btn-host-reset');
+            const btnNext = document.getElementById('btn-host-next');
+            btnStart.classList.remove('hidden');
+            btnStart.innerText = "▶ 全員準備OK！カウントダウン開始";
+            btnReset.classList.add('hidden');
+            btnNext.classList.add('hidden');
+        }
 
         window.startHostCountdown = () => {
-            const btn = document.getElementById('btn-host-start');
-            const text = document.getElementById('projector-text');
-            btn.classList.add('hidden');
-            
-            let count = 3;
-            text.classList.remove('neon-text-blue');
-            text.classList.add('neon-text-red');
-            text.innerText = count;
+            initAudio();
+            closeQrZoom();
 
-            const timer = setInterval(() => {
+            const r = ROUNDS[currentHostRoundIdx];
+            const qrArea = document.getElementById('host-qr-area');
+            const countdownArea = document.getElementById('host-countdown-area');
+            const btnStart = document.getElementById('btn-host-start');
+            const btnReset = document.getElementById('btn-host-reset');
+            const btnNext = document.getElementById('btn-host-next');
+            const mainText = document.getElementById('projector-text');
+            const subText = document.getElementById('projector-subtext');
+
+            qrArea.classList.add('hidden');
+            countdownArea.classList.remove('hidden');
+            btnStart.classList.add('hidden');
+            btnReset.classList.add('hidden');
+            btnNext.classList.add('hidden');
+
+            let count = 3;
+            mainText.className = "text-8xl sm:text-9xl font-digital font-black neon-text-red leading-tight";
+            mainText.innerText = count;
+            subText.innerText = "スマホの「START」ボタンに指を置いて…";
+            playBeep("A4", "8n");
+
+            if (hostCountdownTimer) clearInterval(hostCountdownTimer);
+            hostCountdownTimer = setInterval(() => {
                 count--;
-                if(count > 0) {
-                    text.innerText = count;
-                } else if(count === 0) {
-                    text.classList.remove('neon-text-red');
-                    text.classList.add('neon-text-green');
-                    text.innerText = "START!";
+                if (count > 0) {
+                    mainText.innerText = count;
+                    playBeep("A4", "8n");
+                } else if (count === 0) {
+                    mainText.className = "text-7xl sm:text-9xl font-digital font-black neon-text-green leading-tight";
+                    mainText.innerText = "START!!";
+                    subText.innerText = "全員スタート！体内時計を研ぎ澄ませ！！";
+                    playStartSE();
                 } else {
-                    clearInterval(timer);
-                    text.classList.remove('neon-text-green');
-                    text.classList.add('neon-text-blue');
-                    text.innerHTML = "MEASURING...<br><span class='text-4xl text-gray-400'>皆さんがストップするのを待っています</span>";
-                    
-                    // 終わったあとにドラムロールボタンを出す
+                    clearInterval(hostCountdownTimer);
+                    hostCountdownTimer = null;
+
+                    mainText.className = "text-4xl sm:text-7xl font-digital font-black neon-text-blue leading-tight animate-pulse";
+                    mainText.innerText = "MEASURING...";
+                    subText.innerText = r.type === 'dobon'
+                        ? `目標 ${r.target.toFixed(2)}秒！超えたら即ドボン！全員ストップ待ち…`
+                        : `目標 ${r.target.toFixed(2)}秒（前後1秒以内セーフ）！全員ストップ待ち…`;
+
+                    // 3秒後に司会進行ボタンを表示
                     setTimeout(() => {
-                        btn.classList.remove('hidden');
-                        btn.innerText = "結果発表演出 (紙吹雪)";
-                        btn.onclick = () => {
-                            text.innerHTML = "WINNER!!<br><span class='text-4xl text-gray-400'>一番誤差が少なかった人は...？</span>";
-                            startConfetti();
-                        };
-                    }, 5000);
+                        btnReset.classList.remove('hidden');
+                        btnNext.classList.remove('hidden');
+                        if (currentHostRoundIdx < ROUNDS.length - 1) {
+                            btnNext.innerText = `次の第${currentHostRoundIdx + 2}回戦へ（新QR発行） ➔`;
+                        } else {
+                            btnNext.innerText = "🏆 全5回戦終了！フィナーレ紙吹雪";
+                        }
+                    }, 3000);
                 }
             }, 1000);
         };
 
+        window.resetHostStage = () => {
+            if (hostCountdownTimer) {
+                clearInterval(hostCountdownTimer);
+                hostCountdownTimer = null;
+            }
+            renderHostStage();
+        };
 
-        // --- ゲスト用関数 ---
-        function checkGuestMode() {
+        window.goNextHostRound = () => {
+            if (currentHostRoundIdx < ROUNDS.length - 1) {
+                enterHostStage(currentHostRoundIdx + 1);
+            } else {
+                triggerFanfare();
+                const mainText = document.getElementById('projector-text');
+                const subText = document.getElementById('projector-subtext');
+                mainText.className = "text-5xl sm:text-8xl font-digital font-black neon-text-gold leading-tight";
+                mainText.innerText = "GRAND FINALE!!";
+                subText.innerText = "全5回戦お疲れ様でした！優勝者に盛大な拍手を！！👏";
+            }
+        };
+
+        // ==========================================
+        // 6. ゲスト（スマホ参加者）ロジック
+        // ==========================================
+        window.openTestGuest = () => {
+            initAudio();
+            trickOptionEnabled = true;
+            isRoundLockedByQR = false;
+            currentGuestRoundIdx = 0;
+            loadSavedGuestData();
+            updateGuestEntryHeader();
+            document.getElementById('test-round-selector-box').classList.remove('hidden');
+            document.getElementById('btn-back-top-from-test').classList.remove('hidden');
+            document.getElementById('test-round-select').value = "0";
+            navTo('guest-name');
+        };
+
+        window.onTestRoundChange = () => {
+            const sel = document.getElementById('test-round-select');
+            currentGuestRoundIdx = parseInt(sel.value, 10) || 0;
+            updateGuestEntryHeader();
+        };
+
+        function updateGuestEntryHeader() {
+            const r = ROUNDS[currentGuestRoundIdx];
+            const badge = document.getElementById('entry-round-badge');
+            const info = document.getElementById('entry-rule-info');
+            badge.innerText = `${r.name} エントリー`;
+            info.innerText = `目標 ${r.target.toFixed(2)}秒 【${r.ruleShort}】`;
+            if (r.type === 'dobon') {
+                badge.className = "px-4 py-1.5 rounded-full bg-red-600 bg-opacity-30 border border-red-400 text-red-300 text-sm font-black mb-2";
+            } else {
+                badge.className = "px-4 py-1.5 rounded-full bg-green-500 bg-opacity-20 border border-green-400 text-green-300 text-sm font-black mb-2";
+            }
+        }
+
+        function checkUrlParams() {
             const params = new URLSearchParams(window.location.search);
-            if (params.has('t')) {
-                // パラメータがあればゲストモードとして起動
-                targetTime = parseFloat(params.get('t'));
-                if (isNaN(targetTime)) targetTime = 10.0;
-                
+            // QRコードからのアクセス（?mode=guest&round=0〜4&trick=1）
+            if (params.get('mode') === 'guest' || params.has('t')) {
+                trickOptionEnabled = params.get('trick') !== '0';
+                const rParam = params.get('round');
+                if (rParam !== null) {
+                    const parsedIdx = parseInt(rParam, 10);
+                    if (!isNaN(parsedIdx) && parsedIdx >= 0 && parsedIdx < ROUNDS.length) {
+                        currentGuestRoundIdx = parsedIdx;
+                        isRoundLockedByQR = true;
+                    }
+                }
+                loadSavedGuestData();
+                updateGuestEntryHeader();
+
+                // 本番QR経由なら回戦選択ボックスは非表示にしてその回戦に完全固定
+                if (isRoundLockedByQR) {
+                    document.getElementById('test-round-selector-box').classList.add('hidden');
+                    document.getElementById('btn-back-top-from-test').classList.add('hidden');
+                } else {
+                    document.getElementById('test-round-selector-box').classList.remove('hidden');
+                    document.getElementById('btn-back-top-from-test').classList.remove('hidden');
+                }
                 navTo('guest-name');
             }
         }
 
         window.submitGuestName = () => {
+            initAudio();
             const inputEl = document.getElementById('guest-name-input');
             const name = inputEl.value.trim();
-            if(name === "") {
-                showModal("エラー", "名前を入力してください！");
+            if (name === "") {
+                showModal("名前を入力してください", "結果発表でみんなに見せる名前（ニックネーム）を入力してください！");
                 return;
             }
             guestName = name;
+            saveGuestData();
             document.getElementById('display-player-name').innerText = guestName;
             document.getElementById('result-player-name').innerText = guestName;
-            
-            document.getElementById('ready-target-display').innerText = targetTime.toFixed(2);
+            renderGuestReadyScreen();
             navTo('guest-ready');
         };
 
-        window.startGuestTimer = () => {
-            navTo('guest-playing');
-            document.getElementById('guest-target-display').innerText = targetTime.toFixed(2);
-            stopwatchStartTime = performance.now();
-            isBlinded = false;
-            myStoppedTime = null;
-            
-            const display = document.getElementById('stopwatch-display');
-            display.classList.remove('neon-text-red');
-            display.classList.add('neon-text-blue');
-            
-            // ボタンのイベントリスナー（タッチとクリック両対応）
-            const btn = document.getElementById('btn-stop-timer');
-            const newBtn = btn.cloneNode(true);
-            btn.parentNode.replaceChild(newBtn, btn);
-            
-            const stopHandler = (e) => {
-                e.preventDefault();
-                if(myStoppedTime === null) {
-                    stopGuestTimer();
+        function renderGuestReadyScreen() {
+            const r = ROUNDS[currentGuestRoundIdx];
+
+            const ruleBox = document.getElementById('guest-ready-rule-box');
+            const titleEl = document.getElementById('ready-round-title');
+            const targetEl = document.getElementById('ready-target-display');
+            const descEl = document.getElementById('ready-rule-desc');
+
+            titleEl.innerText = r.name;
+            targetEl.innerText = r.target.toFixed(2);
+            descEl.innerText = r.ruleFull;
+
+            if (r.type === 'dobon') {
+                ruleBox.className = "bg-red-950 bg-opacity-80 rounded-2xl p-5 border-2 border-red-500 shadow-lg";
+                titleEl.className = "text-base font-black text-red-400 mb-1";
+                descEl.className = "text-sm font-black text-yellow-300";
+            } else {
+                ruleBox.className = "bg-gray-900 bg-opacity-90 rounded-2xl p-5 border-2 border-cyan-400 shadow-lg";
+                titleEl.className = "text-base font-black text-cyan-300 mb-1";
+                descEl.className = "text-sm font-bold text-green-300";
+            }
+
+            renderGuestHistoryBadges();
+        }
+
+        function renderGuestHistoryBadges() {
+            const container = document.getElementById('guest-history-badges');
+            if (!container) return;
+            container.innerHTML = '';
+
+            ROUNDS.forEach((r, idx) => {
+                const res = guestResults[idx];
+                const badge = document.createElement('div');
+                let bgClass = "bg-gray-800 text-gray-500 border-gray-700";
+                let mark = "ー";
+
+                if (res) {
+                    if (res.status === 'perfect') {
+                        bgClass = "bg-yellow-500 text-black border-yellow-300";
+                        mark = "👑";
+                    } else if (res.status === 'safe') {
+                        bgClass = "bg-emerald-600 text-white border-emerald-400";
+                        mark = "⭕";
+                    } else if (res.status === 'chicken') {
+                        bgClass = "bg-amber-600 text-white border-amber-400";
+                        mark = "🐥";
+                    } else if (res.status === 'dobon') {
+                        bgClass = "bg-red-700 text-white border-red-400";
+                        mark = "💣";
+                    } else {
+                        bgClass = "bg-red-950 text-red-300 border-red-700";
+                        mark = "✖";
+                    }
+                } else if (idx === currentGuestRoundIdx) {
+                    bgClass = "bg-cyan-950 text-cyan-300 border-cyan-400";
+                    mark = "挑戦";
                 }
-            };
-            newBtn.addEventListener('mousedown', stopHandler);
-            newBtn.addEventListener('touchstart', stopHandler, {passive: false});
 
-            function updateTimer(currentTime) {
-                if (myStoppedTime !== null) return; 
+                badge.className = `rounded-lg py-1.5 px-1 border text-center ${bgClass}`;
+                badge.innerHTML = `<div class="text-[10px] opacity-80">${r.num}回戦</div><div class="text-xs font-black">${mark}</div>`;
+                container.appendChild(badge);
+            });
+        }
 
-                const elapsed = currentTime - stopwatchStartTime;
-                const elapsedSec = elapsed / 1000;
+        // ==========================================
+        // 7. ストップウォッチ計測＆ブラインド＆お邪魔演出
+        // ==========================================
+        window.startGuestTimer = () => {
+            initAudio();
+            playStartSE();
 
-                // 3秒でブラインド（隠す）演出
-                if (elapsedSec >= 3.0 && !isBlinded) {
+            const r = ROUNDS[currentGuestRoundIdx];
+            const playingScreen = document.getElementById('screen-guest-playing');
+            const pill = document.getElementById('playing-round-pill');
+            const reminder = document.getElementById('playing-rule-reminder');
+            const display = document.getElementById('stopwatch-display');
+            const blindText = document.getElementById('blind-status-text');
+            const trickBox = document.getElementById('trick-message-box');
+
+            // 画面準備
+            pill.innerText = `${r.name}：目標 ${r.target.toFixed(2)}秒`;
+            reminder.innerText = r.ruleFull;
+            display.innerText = "0.00";
+            display.className = "text-7xl sm:text-8xl font-digital font-black neon-text-blue tracking-wider select-none";
+            blindText.innerText = `${r.blindAfter.toFixed(0)}秒経過でタイムが隠れます…`;
+            trickBox.classList.add('hidden');
+            trickBox.innerText = "";
+
+            if (r.type === 'dobon') {
+                pill.className = "inline-block px-4 py-1 rounded-full bg-red-900 border border-red-400 text-red-200 text-xs font-black mb-2";
+                playingScreen.classList.add('danger-playing');
+            } else {
+                pill.className = "inline-block px-4 py-1 rounded-full bg-cyan-900 border border-cyan-400 text-cyan-200 text-xs font-black mb-2";
+                playingScreen.classList.remove('danger-playing');
+            }
+
+            isBlinded = false;
+            navTo('guest-playing');
+
+            // 高精度タイムスタンプで計測開始
+            stopwatchStartTime = performance.now();
+
+            function tick() {
+                const elapsed = (performance.now() - stopwatchStartTime) / 1000;
+
+                if (elapsed < r.blindAfter) {
+                    display.innerText = elapsed.toFixed(2);
+                } else if (!isBlinded) {
                     isBlinded = true;
                     display.innerText = "?.??";
-                    display.classList.remove('neon-text-blue');
-                    display.classList.add('text-gray-500');
-                } else if (!isBlinded) {
-                    display.innerText = elapsedSec.toFixed(2);
+                    display.className = "text-7xl sm:text-8xl font-digital font-black neon-text-red tracking-wider select-none animate-pulse";
+                    blindText.innerText = "🙈 ブラインド発動！己の感覚を信じろ！！";
+                    playBeep("C4", "16n");
+
+                    // お邪魔演出ONなら一定間隔で惑わすセリフを出す
+                    if (trickOptionEnabled) {
+                        startTrickMessages();
+                    }
                 }
-
-                stopwatchRAF = requestAnimationFrame(updateTimer);
+                stopwatchRAF = requestAnimationFrame(tick);
             }
-            stopwatchRAF = requestAnimationFrame(updateTimer);
-        }
+            stopwatchRAF = requestAnimationFrame(tick);
+        };
 
-        function stopGuestTimer() {
-            if(myStoppedTime !== null) return;
-            const stopTimePerf = performance.now();
-            const elapsed = stopTimePerf - stopwatchStartTime;
-            myStoppedTime = elapsed / 1000; // 秒に変換
-            
-            if (stopwatchRAF) cancelAnimationFrame(stopwatchRAF);
+        function startTrickMessages() {
+            const trickBox = document.getElementById('trick-message-box');
+            const showRandomTrick = () => {
+                const msg = TRICK_MESSAGES[Math.floor(Math.random() * TRICK_MESSAGES.length)];
+                trickBox.innerText = msg;
+                trickBox.classList.remove('hidden');
+                // アニメーション再再生
+                trickBox.classList.remove('animate-trick');
+                void trickBox.offsetWidth;
+                trickBox.classList.add('animate-trick');
+            };
 
-            const display = document.getElementById('stopwatch-display');
-            display.innerText = myStoppedTime.toFixed(2);
-            display.classList.remove('text-gray-500', 'neon-text-blue');
-            display.classList.add('neon-text-red');
-            
-            // 結果計算
-            const diff = Math.abs(targetTime - myStoppedTime);
-            
+            // ブラインド直後から少し遅れてランダム表示開始
             setTimeout(() => {
-                navTo('guest-finished');
-                
-                const finishedScreen = document.getElementById('screen-guest-finished');
-                const titleEl = document.getElementById('result-title');
-                const resultTimeEl = document.getElementById('result-time');
-                const diffEl = document.getElementById('result-diff');
-                const waitMsgEl = document.getElementById('wait-message');
+                if (!stopwatchRAF) return;
+                showRandomTrick();
+                trickInterval = setInterval(showRandomTrick, 2300);
+            }, 900);
+        }
 
-                resultTimeEl.innerText = `${myStoppedTime.toFixed(2)}s`;
-                
-                // バグ修正箇所: 「active」クラスを残したまま色だけリセットするように修正しました！
-                finishedScreen.className = "screen active flex-col items-center justify-center w-full h-screen px-4 text-center transition-colors duration-500";
-                resultTimeEl.className = "text-7xl md:text-8xl font-digital font-black mb-2 drop-shadow-lg";
-                waitMsgEl.className = "p-6 border-4 border-dashed rounded-xl bg-opacity-50 w-full max-w-sm";
-                
-                // 誤差による大げさな色分け・文字演出
-                if (diff <= 0.1) {
-                    // 超ピタリ賞！（誤差0.1秒以内）
-                    finishedScreen.classList.add('bg-yellow-600', 'bg-opacity-90');
-                    titleEl.innerText = "PERFECT!!";
-                    titleEl.className = "text-6xl font-black mb-4 text-yellow-200 animate-pulse";
-                    resultTimeEl.classList.add('text-white');
-                    diffEl.innerHTML = `誤差: ${diff.toFixed(2)}秒<br><span class="text-4xl text-rainbow mt-6 block bg-black bg-opacity-50 py-2 rounded-lg">🎉 ピタリ賞!! 🎉</span>`;
-                    diffEl.className = "text-3xl font-bold text-yellow-100 mt-4";
-                    waitMsgEl.classList.add('border-yellow-400', 'bg-yellow-800');
-                    startConfetti();
-                } else if (diff <= 0.5) {
-                    // おしい！（誤差0.5秒以内）
-                    finishedScreen.classList.add('bg-green-700', 'bg-opacity-90');
-                    titleEl.innerText = "EXCELLENT!";
-                    titleEl.className = "text-5xl font-black mb-4 text-green-300";
-                    resultTimeEl.classList.add('text-white');
-                    diffEl.innerHTML = `誤差: ${diff.toFixed(2)}秒<br><span class="text-3xl mt-6 block text-yellow-300">おしい！高記録！</span>`;
-                    diffEl.className = "text-3xl font-bold text-green-100 mt-4";
-                    waitMsgEl.classList.add('border-green-400', 'bg-green-800');
+        window.stopGuestTimer = () => {
+            if (!stopwatchRAF) return;
+            const stoppedTime = (performance.now() - stopwatchStartTime) / 1000;
+
+            cancelAnimationFrame(stopwatchRAF);
+            stopwatchRAF = null;
+            if (trickInterval) {
+                clearInterval(trickInterval);
+                trickInterval = null;
+            }
+
+            showGuestResult(stoppedTime);
+        };
+
+        // ==========================================
+        // 8. 判定ロジック＆ド派手な結果画面（永久固定表示）
+        // ==========================================
+        function showGuestResult(stoppedTime) {
+            const r = ROUNDS[currentGuestRoundIdx];
+            // 表示桁（小数点第2位）ベースでフェアに判定
+            const roundedTime = Math.round(stoppedTime * 100) / 100;
+            const signedDiff = Math.round((roundedTime - r.target) * 100) / 100;
+            const absDiff = Math.abs(signedDiff);
+            const signStr = signedDiff >= 0 ? `+${signedDiff.toFixed(2)}` : `${signedDiff.toFixed(2)}`;
+
+            let status = "out";
+            let titleText = "OUT...";
+            let commentText = "";
+            let bgClass = "result-bg-out";
+            let titleExtraClass = "text-white";
+            let label = "OUT";
+
+            if (r.type === 'range') {
+                // 1〜3回戦：前後1.00秒以内セーフ
+                if (absDiff <= 0.10) {
+                    status = "perfect";
+                    titleText = "PERFECT!!";
+                    commentText = "👑 神業ピタリ賞！！今すぐスマホを高く掲げろ！！";
+                    bgClass = "result-bg-perfect";
+                    titleExtraClass = "animate-rainbow";
+                    label = "ピタリ👑";
+                } else if (absDiff <= r.tolerance) {
+                    status = "safe";
+                    titleText = "SAFE!!";
+                    commentText = "⭕ ナイス体内時計！見事クリア！！";
+                    bgClass = "result-bg-safe";
+                    titleExtraClass = "text-white";
+                    label = "SAFE⭕";
                 } else {
-                    // 残念...
-                    finishedScreen.classList.add('bg-red-900', 'bg-opacity-90');
-                    titleEl.innerText = "TOO BAD...";
-                    titleEl.className = "text-5xl font-black mb-4 text-red-400";
-                    resultTimeEl.classList.add('text-gray-300');
-                    diffEl.innerHTML = `誤差: ${diff.toFixed(2)}秒<br><span class="text-2xl mt-6 block text-red-300">修行が足りないぞ！</span>`;
-                    diffEl.className = "text-2xl font-bold text-red-200 mt-4";
-                    waitMsgEl.classList.add('border-red-400', 'bg-red-800');
+                    status = "out";
+                    titleText = "OUT...";
+                    commentText = signedDiff > 0
+                        ? "💦 遅すぎた…！お酒が回ってるかも！？"
+                        : "💦 早すぎた…！焦りすぎ注意！！";
+                    bgClass = "result-bg-out";
+                    titleExtraClass = "text-red-200";
+                    label = "OUT✖";
                 }
-
-            }, 1000); // ストップして1秒後に結果画面へ移行
-        }
-
-        // --- Confetti (紙吹雪) アニメーション ---
-        const canvas = document.getElementById('confetti-canvas');
-        const ctx = canvas.getContext('2d');
-        let confettis = [];
-        let confettiAnimationId = null;
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        function startConfetti() {
-            confettis = [];
-            const colors = ['#f00', '#0f0', '#00f', '#ff0', '#0ff', '#f0f', '#fff'];
-            for (let i = 0; i < 150; i++) {
-                confettis.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height - canvas.height,
-                    w: Math.random() * 10 + 5,
-                    h: Math.random() * 10 + 5,
-                    color: colors[Math.floor(Math.random() * colors.length)],
-                    vy: Math.random() * 5 + 2,
-                    vx: Math.random() * 4 - 2,
-                    rot: Math.random() * 360,
-                    rotSpeed: Math.random() * 10 - 5
-                });
+            } else {
+                // 4・5回戦：オーバー即ドボン！
+                if (roundedTime > r.target) {
+                    status = "dobon";
+                    titleText = "DOBON!! 💣";
+                    commentText = `💥 ${signedDiff.toFixed(2)}秒オーバー！！欲張りすぎて大爆発！！`;
+                    bgClass = "result-bg-dobon";
+                    titleExtraClass = "neon-text-red";
+                    label = "ドボン💣";
+                } else if (absDiff <= 0.10) {
+                    status = "perfect";
+                    titleText = "GOD STOP!! 👑";
+                    commentText = "🔥 伝説の神業！！ドボン寸前をピタリ制覇！！";
+                    bgClass = "result-bg-perfect";
+                    titleExtraClass = "animate-rainbow";
+                    label = "神業👑";
+                } else if (absDiff <= 1.00) {
+                    status = "safe";
+                    titleText = "GREAT SAFE!!";
+                    commentText = "⚡ 攻めた！！ドボンを回避して見事ギリギリセーフ！";
+                    bgClass = "result-bg-safe";
+                    titleExtraClass = "text-white";
+                    label = "SAFE⭕";
+                } else {
+                    status = "chicken";
+                    titleText = "SAFE... 🐥";
+                    commentText = `🐥 セーフだけど${absDiff.toFixed(2)}秒も手前！ビビリすぎチキン判定！`;
+                    bgClass = "result-bg-chicken";
+                    titleExtraClass = "text-yellow-100";
+                    label = "ビビリ🐥";
+                }
             }
-            if (!confettiAnimationId) {
-                renderConfetti();
+
+            // 画面要素へセット
+            const resultScreen = document.getElementById('screen-guest-result');
+            const crackOverlay = document.getElementById('dobon-crack-overlay');
+            const roundBadge = document.getElementById('result-round-badge');
+            const statusTitle = document.getElementById('result-status-title');
+            const timeEl = document.getElementById('result-time');
+            const diffEl = document.getElementById('result-diff');
+            const commentEl = document.getElementById('result-comment');
+
+            document.getElementById('result-player-name').innerText = guestName;
+            roundBadge.innerText = `${r.name}（目標 ${r.target.toFixed(2)}秒）`;
+            statusTitle.innerText = titleText;
+            statusTitle.className = `text-5xl sm:text-6xl font-digital font-black tracking-wider drop-shadow-xl mb-3 ${titleExtraClass}`;
+            timeEl.innerText = roundedTime.toFixed(2);
+            diffEl.innerText = `目標との差: ${signStr} 秒`;
+            commentEl.innerText = commentText;
+
+            // 先に画面遷移してから背景クラスを安全に適用（activeクラスは絶対に維持！）
+            navTo('guest-result');
+            resultScreen.className = `screen active flex-col items-center justify-between w-full min-h-screen px-4 py-6 text-center relative overflow-hidden ${bgClass}`;
+
+            if (status === "dobon") {
+                crackOverlay.classList.remove('hidden');
+                resultScreen.classList.add('animate-shake');
+                playDobonSE();
+            } else {
+                crackOverlay.classList.add('hidden');
+                if (status === "perfect") {
+                    triggerFanfare();
+                } else if (status === "safe" || status === "chicken") {
+                    playSafeSE();
+                } else {
+                    playOutSE();
+                }
             }
+
+            // 戦績を保存（同じスマホで次の回戦QRを読み込んだ際にも引き継ぐ）
+            guestResults[currentGuestRoundIdx] = {
+                time: roundedTime,
+                signedDiff: signedDiff,
+                absDiff: absDiff,
+                status: status,
+                label: label
+            };
+            saveGuestData();
+            renderGuestHistoryBadges();
         }
 
-        function renderConfetti() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            let active = false;
-            confettis.forEach(c => {
-                c.y += c.vy;
-                c.x += c.vx;
-                c.rot += c.rotSpeed;
-                if (c.y < canvas.height) active = true;
+        // 誤タップ防止付き：やり直す
+        window.confirmRetryRound = () => {
+            const r = ROUNDS[currentGuestRoundIdx];
+            showModal(
+                `第${r.num}回戦をやり直しますか？`,
+                "待機画面に戻ります。\n（※再挑戦すると今回の記録は上書きされます）",
+                () => {
+                    renderGuestReadyScreen();
+                    navTo('guest-ready');
+                },
+                true
+            );
+        };
 
-                ctx.save();
-                ctx.translate(c.x, c.y);
-                ctx.rotate(c.rot * Math.PI / 180);
-                ctx.fillStyle = c.color;
-                ctx.fillRect(-c.w/2, -c.h/2, c.w, c.h);
-                ctx.restore();
+        // ==========================================
+        // 9. 戦績カードモーダル表示
+        // ==========================================
+        window.showScoreCardModal = () => {
+            document.getElementById('scorecard-player-name').innerText = `PLAYER: ${guestName || "ゲスト"}`;
+            const listEl = document.getElementById('scorecard-list');
+            listEl.innerHTML = '';
+
+            let clearCount = 0;
+            let totalDiff = 0;
+
+            ROUNDS.forEach((r, idx) => {
+                const res = guestResults[idx];
+                const row = document.createElement('div');
+                row.className = "flex items-center justify-between bg-gray-800 rounded-xl px-3.5 py-2.5 border border-gray-700";
+
+                if (res) {
+                    if (res.status === 'perfect' || res.status === 'safe' || res.status === 'chicken') {
+                        clearCount++;
+                    }
+                    totalDiff += res.absDiff;
+                    const sign = res.signedDiff >= 0 ? `+${res.signedDiff.toFixed(2)}` : `${res.signedDiff.toFixed(2)}`;
+                    row.innerHTML = `
+                        <div>
+                            <div class="text-xs font-black text-white">${r.name} <span class="text-gray-400 font-normal">(${r.target.toFixed(2)}s)</span></div>
+                            <div class="text-xs text-gray-300 mt-0.5">記録: <span class="font-digital font-bold text-cyan-300">${res.time.toFixed(2)}s</span> (${sign}s)</div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-black bg-black bg-opacity-50 text-yellow-300">${res.label}</span>
+                    `;
+                } else {
+                    row.innerHTML = `
+                        <div>
+                            <div class="text-xs font-bold text-gray-400">${r.name} (${r.target.toFixed(2)}s)</div>
+                            <div class="text-xs text-gray-500 mt-0.5">未挑戦</div>
+                        </div>
+                        <span class="text-xs text-gray-500 font-bold">ー</span>
+                    `;
+                }
+                listEl.appendChild(row);
             });
 
-            if (active) {
-                confettiAnimationId = requestAnimationFrame(renderConfetti);
-            } else {
-                confettiAnimationId = null;
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-            }
-        }
+            document.getElementById('scorecard-clear-count').innerText = `${clearCount} / 5`;
+            document.getElementById('scorecard-total-diff').innerText = `${totalDiff.toFixed(2)} 秒`;
+            document.getElementById('scorecard-modal').classList.remove('hidden');
+        };
 
-        // 起動時のURLチェック (QRコードから開いたかどうかの判定)
-        window.onload = checkGuestMode;
+        window.closeScoreCardModal = () => {
+            document.getElementById('scorecard-modal').classList.add('hidden');
+        };
 
+        window.confirmClearHistory = () => {
+            closeScoreCardModal();
+            showModal(
+                "このスマホの戦績をリセットしますか？",
+                "保存されている全5回戦の記録をすべて消去します。",
+                () => {
+                    guestResults = [null, null, null, null, null];
+                    saveGuestData();
+                    renderGuestHistoryBadges();
+                },
+                true
+            );
+        };
+
+        // ==========================================
+        // 10. 起動時初期化
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedGuestData();
+            checkUrlParams();
+        });
     </script>
 </body>
 </html>
