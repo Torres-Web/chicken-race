@@ -149,6 +149,9 @@
         .result-bg-neutral {
             background: radial-gradient(circle at center, #38bdf8 0%, #0369a1 50%, #0c4a6e 100%);
         }
+        .result-bg-indigo {
+            background: radial-gradient(circle at center, #6366f1 0%, #3730a3 55%, #1e1b4b 100%);
+        }
         .result-bg-chicken {
             background: radial-gradient(circle at center, #fcd34d 0%, #d97706 55%, #78350f 100%);
         }
@@ -357,7 +360,7 @@
 
         <!-- 臨機応変・詳細設定パネル（普段は隠れてスッキリ、当日急な要望に即対応！） -->
         <div id="host-advanced-panel" class="hidden w-full mt-2 bg-gray-900 bg-opacity-95 border border-cyan-500 rounded-2xl p-3 sm:p-4 text-xs sm:text-sm">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
                 <!-- ブラインド時間 -->
                 <div class="flex items-center justify-between sm:justify-start gap-2 bg-gray-800 px-3 py-2 rounded-xl">
                     <span class="font-bold text-gray-300">🙈 隠れる秒数:</span>
@@ -365,16 +368,6 @@
                         <option value="2">2秒（鬼畜）</option>
                         <option value="3" selected>3秒（標準）</option>
                         <option value="5">5秒（優しめ）</option>
-                    </select>
-                </div>
-
-                <!-- 通常モード時のセーフ基準（ゲスト結果画面の色分け基準） -->
-                <div class="flex items-center justify-between sm:justify-start gap-2 bg-gray-800 px-3 py-2 rounded-xl">
-                    <span class="font-bold text-gray-300">📏 通常判定:</span>
-                    <select id="opt-normal-tol" onchange="updateHostDisplayAndQR()" class="bg-gray-900 border border-gray-600 rounded-lg px-2 py-1 font-bold text-emerald-300">
-                        <option value="1.0" selected>±1.0秒セーフ</option>
-                        <option value="0.5">±0.5秒セーフ</option>
-                        <option value="0">判定なし（タイム重視）</option>
                     </select>
                 </div>
 
@@ -455,7 +448,7 @@
                     🎉 優勝＆紙吹雪
                 </button>
                 <button onclick="playSafeSE()" class="py-2.5 px-2 rounded-xl bg-emerald-800 bg-opacity-75 border border-emerald-400 text-emerald-100 font-bold text-xs sm:text-sm hover:bg-emerald-700 active:scale-95 transition">
-                    ⭕ セーフ音
+                    ✨ ナイス音
                 </button>
                 <button onclick="playDobonSE()" class="col-span-2 sm:col-span-1 py-2.5 px-2 rounded-xl bg-red-900 bg-opacity-85 border border-red-500 text-red-100 font-bold text-xs sm:text-sm hover:bg-red-700 active:scale-95 transition">
                     💣 ドボン爆発
@@ -508,10 +501,10 @@
         </button>
     </div>
 
-    <!-- ==================== 4. GUEST READY (参加者・待機画面：中央巨大STARTボタン) ==================== -->
-    <div id="screen-guest-ready" class="screen flex-col items-center justify-between w-full min-h-screen max-w-md px-4 py-6 text-center">
+    <!-- ==================== 4. GUEST READY (参加者・待機画面：画面のどこを押してもSTART!) ==================== -->
+    <div id="screen-guest-ready" onpointerdown="handleGuestReadyTap(event)" class="screen flex-col items-center justify-between w-full min-h-screen px-4 py-6 text-center cursor-pointer">
         <!-- 上部：選手名＆シンプルな目標タイム表示 -->
-        <div class="w-full mt-7">
+        <div class="w-full max-w-md mt-7 pointer-events-none">
             <p class="text-sm text-gray-400 mb-2">
                 PLAYER: <span id="display-player-name" class="neon-text-green text-xl font-black ml-1"></span>
             </p>
@@ -528,26 +521,26 @@
             </div>
         </div>
 
-        <!-- 中央：超巨大丸型STARTボタン（STOPボタンと全く同じ中央位置！） -->
-        <div class="flex-1 flex flex-col items-center justify-center my-4">
-            <button onclick="startGuestTimer()" class="w-64 h-64 sm:w-72 sm:h-72 rounded-full font-black text-5xl btn-neon flex flex-col items-center justify-center shadow-2xl">
+        <!-- 中央：ビジュアル用の超巨大丸型STARTボタン（実際は画面全体が反応！） -->
+        <div class="flex-1 flex flex-col items-center justify-center my-4 pointer-events-none">
+            <div class="w-64 h-64 sm:w-72 sm:h-72 rounded-full font-black text-5xl btn-neon flex flex-col items-center justify-center shadow-2xl">
                 <span>START</span>
-                <span class="text-xs font-bold tracking-widest mt-2 opacity-85">合図でタップ！</span>
-            </button>
+                <span class="text-xs font-bold tracking-widest mt-2 opacity-90">画面のどこをタップしてもOK!</span>
+            </div>
         </div>
 
         <!-- 下部：簡潔な案内 -->
-        <div class="w-full pb-2">
-            <p class="text-xs sm:text-sm text-gray-300 font-bold">
-                プロジェクターの「START!」の合図で中央のボタンを押してください
+        <div class="w-full max-w-md pb-2 pointer-events-none">
+            <p class="text-sm sm:text-base text-cyan-200 font-black animate-pulse">
+                👆 合図に合わせて画面のどこかをタップ！
             </p>
         </div>
     </div>
 
-    <!-- ==================== 5. GUEST PLAYING (参加者・計測中画面：中央巨大STOPボタン) ==================== -->
-    <div id="screen-guest-playing" class="screen flex-col items-center justify-between w-full min-h-screen max-w-md px-4 py-6 text-center">
+    <!-- ==================== 5. GUEST PLAYING (参加者・計測中画面：画面のどこを押してもSTOP!) ==================== -->
+    <div id="screen-guest-playing" onpointerdown="handleGuestPlayingTap(event)" class="screen flex-col items-center justify-between w-full min-h-screen px-4 py-6 text-center cursor-pointer">
         <!-- 上部：目標＆デジタルタイマー表示 -->
-        <div class="w-full mt-6">
+        <div class="w-full max-w-md mt-6 pointer-events-none">
             <div id="playing-target-pill" class="inline-block px-4 py-1 rounded-full bg-cyan-900 border border-cyan-400 text-cyan-200 text-xs font-black mb-2">
                 目標 7.00秒
             </div>
@@ -559,16 +552,16 @@
             </p>
         </div>
 
-        <!-- 中央：STARTボタンと全く同じ位置の超巨大丸型STOPボタン（押し逃しゼロ！） -->
-        <div class="flex-1 flex flex-col items-center justify-center my-3">
-            <button id="btn-guest-stop" onpointerdown="stopGuestTimer(event)" onclick="stopGuestTimer(event)" class="w-64 h-64 sm:w-72 sm:h-72 rounded-full font-black text-5xl sm:text-6xl btn-stop-circle flex flex-col items-center justify-center tracking-wider">
+        <!-- 中央：ビジュアル用の超巨大丸型STOPボタン（実際は画面のどこを押しても即ストップ！） -->
+        <div class="flex-1 flex flex-col items-center justify-center my-3 pointer-events-none">
+            <div id="btn-guest-stop" class="w-64 h-64 sm:w-72 sm:h-72 rounded-full font-black text-5xl sm:text-6xl btn-stop-circle flex flex-col items-center justify-center tracking-wider">
                 <span>STOP!!</span>
-                <span class="text-xs font-bold tracking-widest mt-2 opacity-90">ここだと思ったらタップ！</span>
-            </button>
+                <span class="text-xs font-bold tracking-widest mt-2 opacity-95">画面のどこをタップしても止まる！</span>
+            </div>
         </div>
 
         <!-- 下部：心理戦・お邪魔メッセージ表示枠 -->
-        <div class="w-full h-14 flex items-center justify-center pb-2">
+        <div class="w-full max-w-md h-14 flex items-center justify-center pb-2 pointer-events-none">
             <div id="trick-message-box" class="hidden px-4 py-2 rounded-2xl bg-purple-900 bg-opacity-95 border-2 border-pink-400 text-yellow-200 font-black text-sm sm:text-base shadow-xl">
             </div>
         </div>
@@ -609,8 +602,8 @@
                     <span id="result-time" class="text-7xl sm:text-8xl font-digital font-black text-white leading-none drop-shadow-lg">7.00</span>
                     <span class="text-2xl font-black text-gray-200">秒</span>
                 </div>
-                <div id="result-diff" class="mt-3 inline-block px-4 py-1.5 rounded-full bg-white bg-opacity-15 text-lg sm:text-xl font-black text-yellow-300">
-                    目標との差: +0.00 秒
+                <div id="result-diff" class="mt-3 inline-block px-5 py-2 rounded-full bg-white bg-opacity-20 text-xl sm:text-2xl font-black text-yellow-300 shadow">
+                    誤差: 0.00 秒 (+0.00)
                 </div>
             </div>
 
@@ -679,7 +672,6 @@
             target: 7.00,     // 目標タイム（秒）
             roundNum: 1,      // 表示用の回戦数（増減自由）
             blindSec: 3.00,   // ブラインドになる秒数
-            tolerance: 1.00,  // 通常モード時のセーフ許容誤差（0なら判定文字なし）
             trick: true       // お邪魔メッセージON/OFF
         };
 
@@ -692,339 +684,34 @@
             target: 7.00,
             roundNum: 1,
             blindSec: 3.00,
-            tolerance: 1.00,
             trick: true
         };
 
         let guestName = "";
         let isGuestTestMode = false;
+        let readyEnteredAt = 0; // 待機画面遷移直後の誤スタート防止タイムスタンプ
         let stopwatchStartTime = 0;
         let stopwatchRAF = null;
         let isTimerRunning = false;
         let isBlinded = false;
         let trickInterval = null;
-
-        const STORAGE_KEY_NAME = "chicken_race_player_name_v3";
-
-        // 音声状態
-        let isMuted = false;
-        let audioInitialized = false;
-        let synth = null;
-        let polySynth = null;
-        let noiseSynth = null;
-
-        // モーダルコールバック
-        let modalConfirmCallback = null;
-
-        // ==========================================
-        // 3. サウンドエンジン（Tone.js・完全オフライン発音）
-        // ==========================================
-        function initAudio() {
-            if (audioInitialized || typeof Tone === "undefined") return;
-            try {
-                Tone.start();
-                synth = new Tone.Synth({
-                    oscillator: { type: "triangle" },
-                    envelope: { attack: 0.01, decay: 0.15, sustain: 0.1, release: 0.2 }
-                }).toDestination();
-
-                polySynth = new Tone.PolySynth(Tone.Synth).toDestination();
-                polySynth.volume.value = -6;
-
-                noiseSynth = new Tone.NoiseSynth({
-                    noise: { type: "brown" },
-                    envelope: { attack: 0.01, decay: 0.55, sustain: 0 }
-                }).toDestination();
-                noiseSynth.volume.value = -4;
-
-                audioInitialized = true;
-            } catch (e) {}
-        }
-
-        window.toggleMute = () => {
-            isMuted = !isMuted;
-            const btn = document.getElementById('btn-sound-toggle');
-            btn.innerText = isMuted ? "🔇 音OFF" : "🔊 音ON";
-            btn.className = isMuted
-                ? "fixed top-3 right-3 z-40 px-3 py-1.5 rounded-full bg-red-950 bg-opacity-90 border border-red-500 text-xs font-bold text-red-200 transition"
-                : "fixed top-3 right-3 z-40 px-3 py-1.5 rounded-full bg-gray-900 bg-opacity-85 border border-gray-600 text-xs font-bold text-gray-200 hover:border-cyan-400 transition";
-        };
-
-        function playBeep(note = "A4", duration = "16n") {
-            if (isMuted) return;
-            initAudio();
-            try {
-                if (synth) synth.triggerAttackRelease(note, duration);
-            } catch (e) {}
-        }
-
-        function playStartSE() {
-            if (isMuted) return;
-            initAudio();
-            try {
-                if (synth) synth.triggerAttackRelease("A5", "4n");
-            } catch (e) {}
-        }
-
-        // 警告サイレン音（ドボンサプライズ発動用）
-        window.playWarningAlarm = (showBanner = false) => {
-            if (showBanner) {
-                document.getElementById('dobon-reveal-overlay').classList.remove('hidden');
-            }
-            if (isMuted) return;
-            initAudio();
-            try {
-                if (!synth) return;
-                const now = Tone.now();
-                for (let i = 0; i < 4; i++) {
-                    synth.triggerAttackRelease("A5", "8n", now + i * 0.36);
-                    synth.triggerAttackRelease("E5", "8n", now + i * 0.36 + 0.18);
-                }
-            } catch (e) {}
-        };
-
-        window.closeDobonReveal = () => {
-            document.getElementById('dobon-reveal-overlay').classList.add('hidden');
-        };
-
-        window.playDrumroll = () => {
-            if (isMuted) return;
-            initAudio();
-            try {
-                if (!noiseSynth) return;
-                const now = Tone.now();
-                for (let i = 0; i < 20; i++) {
-                    noiseSynth.triggerAttackRelease("32n", now + i * 0.085);
-                }
-                if (synth) synth.triggerAttackRelease("C5", "4n", now + 20 * 0.085 + 0.05);
-            } catch (e) {}
-        };
-
-        window.playSafeSE = () => {
-            if (isMuted) return;
-            initAudio();
-            try {
-                if (!polySynth) return;
-                const now = Tone.now();
-                polySynth.triggerAttackRelease(["C5", "E5"], "8n", now);
-                polySynth.triggerAttackRelease(["G5", "C6"], "4n", now + 0.14);
-            } catch (e) {}
-        };
-
-        window.playDobonSE = () => {
-            if (isMuted) return;
-            initAudio();
-            try {
-                const now = Tone.now();
-                if (noiseSynth) noiseSynth.triggerAttackRelease("2n", now);
-                if (synth) {
-                    synth.triggerAttackRelease("G2", "8n", now);
-                    synth.triggerAttackRelease("Eb2", "2n", now + 0.15);
-                }
-            } catch (e) {}
-        };
-
-        function playOutSE() {
-            if (isMuted) return;
-            initAudio();
-            try {
-                if (!synth) return;
-                const now = Tone.now();
-                synth.triggerAttackRelease("E3", "8n", now);
-                synth.triggerAttackRelease("C3", "4n", now + 0.16);
-            } catch (e) {}
-        }
-
-        window.triggerFanfare = () => {
-            fireConfetti();
-            if (isMuted) return;
-            initAudio();
-            try {
-                if (!polySynth) return;
-                const now = Tone.now();
-                polySynth.triggerAttackRelease(["C5", "E5", "G5"], "8n", now);
-                polySynth.triggerAttackRelease(["C5", "E5", "G5"], "8n", now + 0.14);
-                polySynth.triggerAttackRelease(["D5", "F5", "A5"], "8n", now + 0.28);
-                polySynth.triggerAttackRelease(["E5", "G5", "C6"], "2n", now + 0.44);
-            } catch (e) {}
-        };
-
-        function fireConfetti() {
-            if (typeof confetti !== "function") return;
-            try {
-                confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } });
-                setTimeout(() => {
-                    confetti({ particleCount: 70, angle: 60, spread: 60, origin: { x: 0 } });
-                    confetti({ particleCount: 70, angle: 120, spread: 60, origin: { x: 1 } });
-                }, 280);
-            } catch (e) {}
-        }
-
-        // ==========================================
-        // 4. 画面遷移・モーダル・名前記憶
-        // ==========================================
-        function loadSavedGuestName() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY_NAME);
-                if (saved) {
-                    guestName = saved;
-                    const inputEl = document.getElementById('guest-name-input');
-                    if (inputEl && !inputEl.value) inputEl.value = saved;
-                }
-            } catch (e) {}
-        }
-
-        function saveGuestName(name) {
-            try {
-                if (name) localStorage.setItem(STORAGE_KEY_NAME, name);
-            } catch (e) {}
-        }
-
-        window.navTo = (screenName) => {
-            if (hostCountdownTimer) {
-                clearInterval(hostCountdownTimer);
-                hostCountdownTimer = null;
-            }
-            if (rouletteTimer) {
-                clearInterval(rouletteTimer);
-                rouletteTimer = null;
-            }
-            if (stopwatchRAF) {
-                cancelAnimationFrame(stopwatchRAF);
-                stopwatchRAF = null;
-            }
-            isTimerRunning = false;
-            if (trickInterval) {
-                clearInterval(trickInterval);
-                trickInterval = null;
-            }
-            closeQrZoom();
-            closeDobonReveal();
-
+// ... existing code ... -->
             document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
             const target = document.getElementById(`screen-${screenName}`);
             if (target) target.classList.add('active');
+            if (screenName === 'guest-ready') {
+                readyEnteredAt = performance.now();
+            }
             window.scrollTo(0, 0);
         };
 
         function showModal(title, message, onConfirm = null, showCancel = false) {
-            document.getElementById('modal-title').innerText = title;
-            document.getElementById('modal-message').innerText = message;
-            const cancelBtn = document.getElementById('modal-btn-cancel');
-            if (showCancel) {
-                cancelBtn.classList.remove('hidden');
-            } else {
-                cancelBtn.classList.add('hidden');
-            }
-            modalConfirmCallback = onConfirm;
-            document.getElementById('custom-modal').classList.remove('hidden');
-        }
-
-        window.closeModal = () => {
-            document.getElementById('custom-modal').classList.add('hidden');
-            modalConfirmCallback = null;
-        };
-
-        window.onModalOk = () => {
-            const cb = modalConfirmCallback;
-            closeModal();
-            if (typeof cb === "function") cb();
-        };
-
-        // ==========================================
-        // 5. ホスト（親機）ロジック：臨機応変コントロール
-        // ==========================================
-        window.openHostScreen = () => {
-            initAudio();
-            navTo('host-projector');
-            renderHostStage();
-        };
-
-        window.setHostMode = (mode, withSurpriseEffect = false) => {
-            initAudio();
-            const wasNormal = hostConfig.mode === "normal";
-            hostConfig.mode = mode;
-
-            // 通常→ドボンへ初めて切り替えた時は、サプライズ警報演出を発動！
-            if (mode === "dobon" && wasNormal && withSurpriseEffect) {
-                // ドボン解禁時に目標タイムが7秒のままなら、盛り上がる13秒を自動提案（後から変更可能）
-                if (hostConfig.target === 7) {
-                    hostConfig.target = 13;
-                    document.getElementById('host-custom-target').value = 13;
-                }
-                playWarningAlarm(true);
-            }
-            resetHostStage();
-        };
-
-        window.setHostTarget = (sec) => {
-            initAudio();
-            playBeep("E5", "32n");
-            hostConfig.target = Number(sec);
-            document.getElementById('host-custom-target').value = hostConfig.target;
-            updateHostDisplayAndQR();
-        };
-
-        window.onCustomTargetInput = () => {
-            const input = document.getElementById('host-custom-target');
-            let val = parseFloat(input.value);
-            if (isNaN(val) || val < 3.5) val = 4;
-            if (val > 99) val = 99;
-            hostConfig.target = Math.round(val * 100) / 100;
-            input.value = hostConfig.target;
-            updateHostDisplayAndQR();
-        };
-
-        window.changeRoundNumber = (delta) => {
-            hostConfig.roundNum = Math.max(1, hostConfig.roundNum + delta);
-            updateHostDisplayAndQR();
-        };
-
-        window.toggleAdvancedSettings = () => {
-            const panel = document.getElementById('host-advanced-panel');
-            panel.classList.toggle('hidden');
-        };
-
-        // 盛り上げギミック：ランダム目標タイムルーレット
-        window.runTargetRoulette = () => {
-            initAudio();
-            if (rouletteTimer) clearInterval(rouletteTimer);
-
-            // QR表示状態に戻してから回す
-            document.getElementById('host-qr-area').classList.remove('hidden');
-            document.getElementById('host-countdown-area').classList.add('hidden');
-            document.getElementById('btn-host-start').classList.remove('hidden');
-            document.getElementById('btn-host-reset').classList.add('hidden');
-            document.getElementById('btn-host-next').classList.add('hidden');
-
-            const candidates = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18];
-            const targetEl = document.getElementById('host-qr-target-text');
-            let spins = 0;
-
-            rouletteTimer = setInterval(() => {
-                const rand = candidates[Math.floor(Math.random() * candidates.length)];
-                targetEl.innerHTML = `${rand.toFixed(2)} <span class="text-3xl sm:text-4xl">SEC</span>`;
-                playBeep(spins % 2 === 0 ? "C5" : "G5", "32n");
-                spins++;
-
-                if (spins >= 16) {
-                    clearInterval(rouletteTimer);
-                    rouletteTimer = null;
-                    hostConfig.target = rand;
-                    document.getElementById('host-custom-target').value = rand;
-                    playSafeSE();
-                    updateHostDisplayAndQR();
-                }
-            }, 85);
-        };
-
+// ... existing code ... -->
         function syncAdvancedOptionsFromUI() {
             const blindEl = document.getElementById('opt-blind-sec');
-            const tolEl = document.getElementById('opt-normal-tol');
             const trickEl = document.getElementById('opt-trick-mode');
 
             hostConfig.blindSec = blindEl ? parseFloat(blindEl.value) : 3;
-            hostConfig.tolerance = tolEl ? parseFloat(tolEl.value) : 1.0;
             hostConfig.trick = trickEl ? trickEl.checked : true;
         }
 
@@ -1037,390 +724,61 @@
                 t: hostConfig.target.toFixed(2),
                 r: String(hostConfig.roundNum),
                 b: String(hostConfig.blindSec),
-                tol: String(hostConfig.tolerance),
                 tr: hostConfig.trick ? '1' : '0'
             });
             return `${baseUrl}?${params.toString()}`;
         }
 
         window.updateHostDisplayAndQR = () => {
-            syncAdvancedOptionsFromUI();
-
-            // モード切替ボタンの見た目更新
-            const btnNormal = document.getElementById('btn-mode-normal');
-            const btnDobon = document.getElementById('btn-mode-dobon');
-            const card = document.getElementById('host-stage-card');
-            const badge = document.getElementById('host-round-badge');
-            const dobonBanner = document.getElementById('host-dobon-banner');
-            const qrTargetText = document.getElementById('host-qr-target-text');
-
-            document.getElementById('host-round-counter-label').innerText = `第${hostConfig.roundNum}回戦`;
-
-            if (hostConfig.mode === "dobon") {
-                btnNormal.className = "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm border border-gray-600 bg-gray-800 text-gray-400 hover:text-cyan-300 transition";
-                btnDobon.className = "px-4 py-2 rounded-xl font-black text-xs sm:text-sm border-2 border-red-500 bg-red-800 text-white shadow-lg transition";
-                card.className = "w-full flex-1 flex flex-col items-center justify-center my-3 p-5 sm:p-6 rounded-3xl bg-red-950 bg-opacity-55 neon-box-red text-center relative overflow-hidden";
-                badge.className = "px-5 py-1.5 rounded-full text-sm sm:text-base font-black tracking-widest mb-2 bg-red-600 text-white";
-                badge.innerText = `第${hostConfig.roundNum}回戦 🔥 ドボンモード`;
-                dobonBanner.classList.remove('hidden');
-                qrTargetText.className = "text-6xl sm:text-8xl font-digital font-black neon-text-red leading-none mb-4";
-            } else {
-                btnNormal.className = "px-4 py-2 rounded-xl font-black text-xs sm:text-sm border-2 border-cyan-400 bg-cyan-900 text-white shadow-lg transition";
-                btnDobon.className = "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm border border-gray-600 bg-gray-800 text-gray-400 hover:text-red-300 hover:border-red-500 transition";
-                card.className = "w-full flex-1 flex flex-col items-center justify-center my-3 p-5 sm:p-6 rounded-3xl bg-gray-900 bg-opacity-75 neon-box text-center relative overflow-hidden";
-                badge.className = "px-5 py-1.5 rounded-full text-sm sm:text-base font-black tracking-widest mb-2 bg-cyan-400 text-black";
-                badge.innerText = `第${hostConfig.roundNum}回戦`;
-                // 通常モードでは余計なルール説明文を表示しない！
-                dobonBanner.classList.add('hidden');
-                qrTargetText.className = "text-6xl sm:text-8xl font-digital font-black neon-text-blue leading-none mb-4";
-            }
-
-            // プリセットボタンの選択中ハイライト
-            document.querySelectorAll('.target-preset-btn').forEach(btn => {
-                const secVal = parseFloat(btn.innerText);
-                if (secVal === hostConfig.target) {
-                    btn.className = hostConfig.mode === "dobon"
-                        ? "target-preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-digital font-black bg-red-700 border-2 border-yellow-300 text-white"
-                        : "target-preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-digital font-black bg-cyan-600 border-2 border-white text-white";
-                } else {
-                    btn.className = "target-preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-digital font-bold bg-gray-800 border border-gray-600 text-gray-200 hover:border-cyan-400";
-                }
-            });
-
-            qrTargetText.innerHTML = `${hostConfig.target.toFixed(2)} <span class="text-3xl sm:text-4xl">SEC</span>`;
-            document.getElementById('qr-round-label').innerText = `第${hostConfig.roundNum}回戦（${hostConfig.target.toFixed(2)}秒）専用QR（タップで拡大🔍）`;
-
-            // QRコード再生成
-            const container = document.getElementById('round-qrcode-container');
-            if (!container) return;
-            container.innerHTML = '';
-            const joinUrl = getCurrentJoinUrl();
-            try {
-                if (typeof QRCode === "undefined") throw new Error("QRCode unavailable");
-                new QRCode(container, {
-                    text: joinUrl,
-                    width: 210,
-                    height: 210,
-                    colorDark: "#000000",
-                    colorLight: "#ffffff",
-                    correctLevel: QRCode.CorrectLevel.M
-                });
-            } catch (e) {
-                container.innerHTML = `<p class="text-red-600 text-xs p-3 break-all max-w-[210px]">QR生成できませんでした。<br>${joinUrl}</p>`;
-            }
-        };
-
-        function renderHostStage() {
-            document.getElementById('host-qr-area').classList.remove('hidden');
-            document.getElementById('host-countdown-area').classList.add('hidden');
-            document.getElementById('btn-host-start').classList.remove('hidden');
-            document.getElementById('btn-host-reset').classList.add('hidden');
-            document.getElementById('btn-host-next').classList.add('hidden');
-            updateHostDisplayAndQR();
-        }
-
-        window.openQrZoom = () => {
-            const overlay = document.getElementById('qr-zoom-overlay');
-            const zoomContainer = document.getElementById('qr-zoom-container');
-            const zoomTitle = document.getElementById('qr-zoom-title');
-            if (!overlay || !zoomContainer) return;
-
-            const modeLabel = hostConfig.mode === "dobon" ? "🔥 ドボンルール " : "";
-            zoomTitle.innerText = `${modeLabel}第${hostConfig.roundNum}回戦（目標 ${hostConfig.target.toFixed(2)}秒）`;
-            zoomContainer.innerHTML = '';
-            const size = Math.min(340, Math.max(200, window.innerWidth - 90));
-
-            try {
-                new QRCode(zoomContainer, {
-                    text: getCurrentJoinUrl(),
-                    width: size,
-                    height: size,
-                    colorDark: "#000000",
-                    colorLight: "#ffffff",
-                    correctLevel: QRCode.CorrectLevel.M
-                });
-            } catch (e) {
-                zoomContainer.innerHTML = `<p class="text-red-600 text-xs p-4 break-all">${getCurrentJoinUrl()}</p>`;
-            }
-            overlay.classList.remove('hidden');
-        };
-
-        window.closeQrZoom = () => {
-            const overlay = document.getElementById('qr-zoom-overlay');
-            if (overlay) overlay.classList.add('hidden');
-        };
-
-        window.startHostCountdown = () => {
-            initAudio();
-            closeQrZoom();
-
-            const qrArea = document.getElementById('host-qr-area');
-            const countdownArea = document.getElementById('host-countdown-area');
-            const btnStart = document.getElementById('btn-host-start');
-            const btnReset = document.getElementById('btn-host-reset');
-            const btnNext = document.getElementById('btn-host-next');
-            const mainText = document.getElementById('projector-text');
-            const subText = document.getElementById('projector-subtext');
-
-            qrArea.classList.add('hidden');
-            countdownArea.classList.remove('hidden');
-            btnStart.classList.add('hidden');
-            btnReset.classList.add('hidden');
-            btnNext.classList.add('hidden');
-
+// ... existing code ... -->
             let count = 3;
             mainText.className = "text-8xl sm:text-9xl font-digital font-black neon-text-red leading-tight";
             mainText.innerText = count;
-            subText.innerText = "スマホの中央「START」ボタンに指を置いて…";
+            subText.innerText = "スマホの画面に指をかざして準備…（どこを押してもSTART！）";
             playBeep("A4", "8n");
 
             if (hostCountdownTimer) clearInterval(hostCountdownTimer);
-            hostCountdownTimer = setInterval(() => {
-                count--;
-                if (count > 0) {
-                    mainText.innerText = count;
-                    playBeep("A4", "8n");
-                } else if (count === 0) {
-                    mainText.className = "text-7xl sm:text-9xl font-digital font-black neon-text-green leading-tight";
-                    mainText.innerText = "START!!";
-                    subText.innerText = "全員スタート！体内時計を研ぎ澄ませ！！";
-                    playStartSE();
-                } else {
-                    clearInterval(hostCountdownTimer);
-                    hostCountdownTimer = null;
-
-                    mainText.className = "text-4xl sm:text-7xl font-digital font-black neon-text-blue leading-tight animate-pulse";
-                    mainText.innerText = "MEASURING...";
-                    subText.innerText = hostConfig.mode === "dobon"
-                        ? `目標 ${hostConfig.target.toFixed(2)}秒！オーバー即ドボン！全員ストップ待ち…`
-                        : `目標 ${hostConfig.target.toFixed(2)}秒！全員ストップ待ち…`;
-
-                    // 3秒後に司会進行ボタンを表示
-                    setTimeout(() => {
-                        btnReset.classList.remove('hidden');
-                        btnNext.classList.remove('hidden');
-                        btnNext.innerText = `第${hostConfig.roundNum + 1}回戦へ進む（新QR準備） ➔`;
-                    }, 3000);
-                }
-            }, 1000);
-        };
-
-        window.resetHostStage = () => {
-            if (hostCountdownTimer) {
-                clearInterval(hostCountdownTimer);
-                hostCountdownTimer = null;
-            }
-            renderHostStage();
-        };
-
-        window.advanceToNextGame = () => {
-            hostConfig.roundNum += 1;
-            resetHostStage();
-        };
-
-        // ==========================================
-        // 6. ゲスト（スマホ参加者）ロジック
-        // ==========================================
-        window.openTestGuest = () => {
-            initAudio();
-            isGuestTestMode = true;
+// ... existing code ... -->
             guestConfig = {
                 mode: "normal",
                 target: 7.00,
                 roundNum: 1,
                 blindSec: 3.00,
-                tolerance: 1.00,
                 trick: true
             };
             loadSavedGuestName();
-            document.getElementById('test-config-box').classList.remove('hidden');
-            document.getElementById('btn-back-top-from-test').classList.remove('hidden');
-            document.getElementById('test-mode-select').value = "normal";
-            document.getElementById('test-target-select').value = "7";
-            updateGuestEntryUI();
-            navTo('guest-name');
-        };
-
-        window.onTestConfigChange = () => {
-            guestConfig.mode = document.getElementById('test-mode-select').value;
-            guestConfig.target = parseFloat(document.getElementById('test-target-select').value) || 7;
-            updateGuestEntryUI();
-        };
-
-        function updateGuestEntryUI() {
-            const badge = document.getElementById('entry-round-badge');
-            const targetInfo = document.getElementById('entry-target-info');
-            const dobonAlert = document.getElementById('entry-dobon-alert');
-
-            badge.innerText = `第${guestConfig.roundNum}回戦`;
-            targetInfo.innerText = `目標 ${guestConfig.target.toFixed(2)} 秒`;
-
-            if (guestConfig.mode === "dobon") {
-                badge.className = "px-4 py-1.5 rounded-full bg-red-600 bg-opacity-30 border border-red-400 text-red-300 text-sm font-black mb-2";
-                dobonAlert.classList.remove('hidden');
-            } else {
-                badge.className = "px-4 py-1.5 rounded-full bg-cyan-500 bg-opacity-20 border border-cyan-400 text-cyan-300 text-sm font-black mb-2";
-                dobonAlert.classList.add('hidden');
-            }
-        }
-
-        function checkUrlParams() {
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('mode') === 'guest' || params.has('t')) {
-                isGuestTestMode = false;
+// ... existing code ... -->
                 guestConfig.mode = params.get('m') === 'dobon' ? 'dobon' : 'normal';
                 guestConfig.target = parseFloat(params.get('t')) || 7.00;
                 guestConfig.roundNum = parseInt(params.get('r'), 10) || 1;
                 guestConfig.blindSec = parseFloat(params.get('b')) || 3.00;
-                guestConfig.tolerance = params.has('tol') ? parseFloat(params.get('tol')) : 1.00;
                 guestConfig.trick = params.get('tr') !== '0';
 
                 loadSavedGuestName();
-                document.getElementById('test-config-box').classList.add('hidden');
-                document.getElementById('btn-back-top-from-test').classList.add('hidden');
-                updateGuestEntryUI();
-                navTo('guest-name');
-            }
-        }
-
-        window.submitGuestName = () => {
-            initAudio();
-            const inputEl = document.getElementById('guest-name-input');
-            const name = inputEl.value.trim();
-            if (name === "") {
-                showModal("名前を入力してください", "結果発表でみんなに見せる名前（ニックネーム）を入力してください！");
-                return;
-            }
-            guestName = name;
-            saveGuestName(guestName);
-            document.getElementById('display-player-name').innerText = guestName;
-            document.getElementById('result-player-name').innerText = guestName;
-            renderGuestReadyScreen();
-            navTo('guest-ready');
+// ... existing code ... -->
+        // ==========================================
+        // 7. ストップウォッチ計測＆全画面タップ（スタート／ストップ）
+        // ==========================================
+        // 待機画面：画面のどこを押してもSTART（ミュートボタン＆遷移直後0.35秒は除外）
+        window.handleGuestReadyTap = (event) => {
+            if (event && event.target && event.target.closest('#btn-sound-toggle, #custom-modal')) return;
+            if (performance.now() - readyEnteredAt < 350) return;
+            if (event) event.preventDefault();
+            startGuestTimer();
         };
 
-        function renderGuestReadyScreen() {
-            const ruleBox = document.getElementById('guest-ready-rule-box');
-            const titleEl = document.getElementById('ready-round-title');
-            const targetEl = document.getElementById('ready-target-display');
-            const dobonWarn = document.getElementById('ready-dobon-warning');
+        // 計測画面：画面のどこを押してもSTOP（ミュートボタン＆開始直後0.40秒は除外）
+        window.handleGuestPlayingTap = (event) => {
+            if (event && event.target && event.target.closest('#btn-sound-toggle, #custom-modal')) return;
+            stopGuestTimer(event);
+        };
 
-            titleEl.innerText = `第${guestConfig.roundNum}回戦`;
-            targetEl.innerText = guestConfig.target.toFixed(2);
-
-            if (guestConfig.mode === "dobon") {
-                ruleBox.className = "bg-red-950 bg-opacity-85 rounded-2xl px-5 py-4 border-2 border-red-500 shadow-lg";
-                titleEl.className = "text-sm font-black text-red-400 mb-1";
-                dobonWarn.classList.remove('hidden');
-            } else {
-                // 通常モードはシンプルに目標秒数だけ！余計な説明は出さない
-                ruleBox.className = "bg-gray-900 bg-opacity-90 rounded-2xl px-5 py-4 border-2 border-cyan-400 shadow-lg";
-                titleEl.className = "text-sm font-black text-cyan-300 mb-1";
-                dobonWarn.classList.add('hidden');
-            }
-        }
-
-        // ==========================================
-        // 7. ストップウォッチ計測＆中央巨大STOPボタン
-        // ==========================================
         window.startGuestTimer = () => {
             initAudio();
             playStartSE();
-
-            const playingScreen = document.getElementById('screen-guest-playing');
-            const pill = document.getElementById('playing-target-pill');
-            const display = document.getElementById('stopwatch-display');
-            const blindText = document.getElementById('blind-status-text');
-            const trickBox = document.getElementById('trick-message-box');
-
-            display.innerText = "0.00";
-            display.className = "text-6xl sm:text-7xl font-digital font-black neon-text-blue tracking-wider leading-none my-1";
-            blindText.innerText = `${guestConfig.blindSec}秒経過でタイムが隠れます…`;
-            trickBox.classList.add('hidden');
-            trickBox.innerText = "";
-
-            if (guestConfig.mode === "dobon") {
-                pill.innerText = `🔥 目標 ${guestConfig.target.toFixed(2)}秒（オーバー即ドボン！）`;
-                pill.className = "inline-block px-4 py-1 rounded-full bg-red-900 border border-red-400 text-yellow-200 text-xs font-black mb-2";
-                playingScreen.classList.add('danger-playing');
-            } else {
-                pill.innerText = `目標 ${guestConfig.target.toFixed(2)}秒`;
-                pill.className = "inline-block px-4 py-1 rounded-full bg-cyan-900 border border-cyan-400 text-cyan-200 text-xs font-black mb-2";
-                playingScreen.classList.remove('danger-playing');
-            }
-
-            isBlinded = false;
-            navTo('guest-playing');
-
-            // 高精度タイムスタンプで計測開始
-            stopwatchStartTime = performance.now();
-            isTimerRunning = true;
-
-            function tick() {
-                if (!isTimerRunning) return;
-                const elapsed = (performance.now() - stopwatchStartTime) / 1000;
-
-                if (elapsed < guestConfig.blindSec) {
-                    display.innerText = elapsed.toFixed(2);
-                } else if (!isBlinded) {
-                    isBlinded = true;
-                    display.innerText = "?.??";
-                    display.className = "text-6xl sm:text-7xl font-digital font-black neon-text-red tracking-wider leading-none my-1 animate-pulse";
-                    blindText.innerText = "🙈 ブラインド発動！己の感覚を信じろ！！";
-                    playBeep("C4", "16n");
-
-                    if (guestConfig.trick) {
-                        startTrickMessages();
-                    }
-                }
-                stopwatchRAF = requestAnimationFrame(tick);
-            }
-            stopwatchRAF = requestAnimationFrame(tick);
-        };
-
-        function startTrickMessages() {
-            const trickBox = document.getElementById('trick-message-box');
-            const showRandomTrick = () => {
-                if (!isTimerRunning) return;
-                const msg = TRICK_MESSAGES[Math.floor(Math.random() * TRICK_MESSAGES.length)];
-                trickBox.innerText = msg;
-                trickBox.classList.remove('hidden');
-                trickBox.classList.remove('animate-trick');
-                void trickBox.offsetWidth;
-                trickBox.classList.add('animate-trick');
-            };
-
-            setTimeout(() => {
-                if (!isTimerRunning) return;
-                showRandomTrick();
-                trickInterval = setInterval(showRandomTrick, 2300);
-            }, 900);
-        }
-
-        // pointerdown / click 両対応で確実に押せるSTOP処理（開始直後0.4秒の誤連打ガード付き）
-        window.stopGuestTimer = (event) => {
-            if (event) event.preventDefault();
-            if (!isTimerRunning) return;
-
-            const elapsed = (performance.now() - stopwatchStartTime) / 1000;
-            // STARTボタンと全く同じ位置にSTOPボタンが出るため、開始直後0.4秒の誤ダブルタップを防止
-            if (elapsed < 0.40) return;
-
-            isTimerRunning = false;
-            if (stopwatchRAF) {
-                cancelAnimationFrame(stopwatchRAF);
-                stopwatchRAF = null;
-            }
-            if (trickInterval) {
-                clearInterval(trickInterval);
-                trickInterval = null;
-            }
-
-            showGuestResult(elapsed);
-        };
-
+// ... existing code ... -->
         // ==========================================
-        // 8. 判定＆ド派手な結果画面（タイム永久固定表示）
+        // 8. 判定＆ド派手な結果画面（1番近い人が勝利＋ドボン対応・タイム永久固定）
         // ==========================================
         function showGuestResult(stoppedTime) {
             const target = guestConfig.target;
@@ -1429,14 +787,14 @@
             const absDiff = Math.abs(signedDiff);
             const signStr = signedDiff >= 0 ? `+${signedDiff.toFixed(2)}` : `${signedDiff.toFixed(2)}`;
 
-            let status = "neutral";
-            let titleText = "RESULT";
+            let status = "finish";
+            let titleText = "FINISH!!";
             let commentText = "";
-            let bgClass = "result-bg-neutral";
+            let bgClass = "result-bg-indigo";
             let titleExtraClass = "text-white";
 
             if (guestConfig.mode === "dobon") {
-                // ドボンモード：0.01秒でもオーバーしたら即ドボン！
+                // ドボンモード：0.01秒でもオーバーしたら即ドボン！オーバーしなければ1番近い人が勝利！
                 if (roundedTime > target) {
                     status = "dobon";
                     titleText = "DOBON!! 💣";
@@ -1446,54 +804,62 @@
                 } else if (absDiff <= 0.10) {
                     status = "perfect";
                     titleText = "GOD STOP!! 👑";
-                    commentText = "🔥 伝説の神業！！ドボン寸前をピタリ制覇！！";
+                    commentText = "🔥 伝説の神業！！ドボン寸前の最強タイム！！";
                     bgClass = "result-bg-perfect";
                     titleExtraClass = "animate-rainbow";
-                } else if (absDiff <= 1.00) {
-                    status = "safe";
-                    titleText = "GREAT SAFE!!";
-                    commentText = "⚡ 攻めた！！ドボンを回避して見事ギリギリセーフ！";
+                } else if (absDiff <= 0.50) {
+                    status = "near";
+                    titleText = "SUPER NEAR!! 🔥";
+                    commentText = "⚡ 攻めた！！ドボン回避＆激近タイム！優勝候補だ！！";
                     bgClass = "result-bg-safe";
+                    titleExtraClass = "text-white";
+                } else if (absDiff <= 1.50) {
+                    status = "good";
+                    titleText = "RECORDED!! ✨";
+                    commentText = "👍 ドボン回避！あとはみんなと誤差を比べよう！";
+                    bgClass = "result-bg-neutral";
                     titleExtraClass = "text-white";
                 } else {
                     status = "chicken";
-                    titleText = "SAFE... 🐥";
-                    commentText = `🐥 セーフだけど${absDiff.toFixed(2)}秒も手前！ビビリすぎチキン判定！`;
+                    titleText = "CHICKEN... 🐥";
+                    commentText = `🐥 ドボン回避だけど${absDiff.toFixed(2)}秒も手前！慎重すぎ！？`;
                     bgClass = "result-bg-chicken";
                     titleExtraClass = "text-yellow-100";
                 }
             } else {
-                // 通常モード
-                if (absDiff <= 0.10) {
+                // 通常モード：「セーフ／アウト」なし！指定タイムにどれだけ近いかを競う！
+                if (absDiff === 0) {
                     status = "perfect";
                     titleText = "PERFECT!! 👑";
-                    commentText = "👑 神業ピタリ賞！！今すぐスマホを高く掲げろ！！";
+                    commentText = "👑 奇跡の0.00秒ピタリ！！文句なしの伝説級！！";
                     bgClass = "result-bg-perfect";
                     titleExtraClass = "animate-rainbow";
-                } else if (guestConfig.tolerance > 0) {
-                    // セーフ基準が設定されている場合（デフォルト ±1.0秒）
-                    if (absDiff <= guestConfig.tolerance) {
-                        status = "safe";
-                        titleText = "SAFE!!";
-                        commentText = "⭕ ナイス体内時計！見事クリア！！";
-                        bgClass = "result-bg-safe";
-                        titleExtraClass = "text-white";
-                    } else {
-                        status = "out";
-                        titleText = "OUT...";
-                        commentText = signedDiff > 0
-                            ? "💦 遅すぎた…！お酒が回ってるかも！？"
-                            : "💦 早すぎた…！焦りすぎ注意！！";
-                        bgClass = "result-bg-out";
-                        titleExtraClass = "text-red-200";
-                    }
-                } else {
-                    // 「判定なし（タイム重視）」選択時
-                    status = "neutral";
-                    titleText = "FINISH!!";
-                    commentText = "司会者の合図でみんなとタイムを比べよう！";
+                } else if (absDiff <= 0.10) {
+                    status = "perfect";
+                    titleText = "GOD NEAR!! 👑";
+                    commentText = "🔥 誤差0.1秒以内！！優勝大本命だ！今すぐ掲げろ！！";
+                    bgClass = "result-bg-perfect";
+                    titleExtraClass = "animate-rainbow";
+                } else if (absDiff <= 0.35) {
+                    status = "near";
+                    titleText = "SUPER NEAR!! 🔥";
+                    commentText = "✨ かなり近い！！優勝争いに食い込む好記録！！";
+                    bgClass = "result-bg-safe";
+                    titleExtraClass = "text-white";
+                } else if (absDiff <= 0.80) {
+                    status = "good";
+                    titleText = "GOOD STOP! ✨";
+                    commentText = "👍 ナイス記録！周りの人と誤差を比べてみよう！";
                     bgClass = "result-bg-neutral";
                     titleExtraClass = "text-white";
+                } else {
+                    status = "finish";
+                    titleText = "FINISH!!";
+                    commentText = signedDiff > 0
+                        ? "🍺 ちょっとオーバー気味！？みんなと誤差を比べてみよう！"
+                        : "💦 ちょっと早すぎたかも！？みんなと誤差を比べてみよう！";
+                    bgClass = "result-bg-indigo";
+                    titleExtraClass = "text-cyan-200";
                 }
             }
 
@@ -1511,7 +877,8 @@
             statusTitle.innerText = titleText;
             statusTitle.className = `text-5xl sm:text-6xl font-digital font-black tracking-wider drop-shadow-xl mb-3 ${titleExtraClass}`;
             timeEl.innerText = roundedTime.toFixed(2);
-            diffEl.innerText = `目標との差: ${signStr} 秒`;
+            // 勝敗の決め手である「目標との誤差（絶対値）」が一瞬で比較できるように強調表示
+            diffEl.innerText = `誤差 ${absDiff.toFixed(2)} 秒（${signStr}）`;
             commentEl.innerText = commentText;
 
             // 先に画面遷移し、activeクラスを必ず残したまま背景色を適用（タイムは絶対に消えない）
@@ -1526,34 +893,9 @@
                 crackOverlay.classList.add('hidden');
                 if (status === "perfect") {
                     triggerFanfare();
-                } else if (status === "safe" || status === "chicken" || status === "neutral") {
-                    playSafeSE();
                 } else {
-                    playOutSE();
+                    playSafeSE();
                 }
             }
         }
-
-        // 誤タップ防止付き：やり直す
-        window.confirmRetryRound = () => {
-            showModal(
-                "この勝負をやり直しますか？",
-                "待機画面に戻ります。\n（※現在のタイム表示は消えます）",
-                () => {
-                    renderGuestReadyScreen();
-                    navTo('guest-ready');
-                },
-                true
-            );
-        };
-
-        // ==========================================
-        // 9. 起動時初期化
-        // ==========================================
-        window.addEventListener('DOMContentLoaded', () => {
-            loadSavedGuestName();
-            checkUrlParams();
-        });
-    </script>
-</body>
-</html>
+// ... existing code ... -->
